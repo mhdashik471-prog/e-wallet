@@ -850,13 +850,48 @@
   body.dark-theme .settings-row-title { color: #f8fafc; }
   body.dark-theme .notif-item.reminder { background: rgba(88, 28, 135, 0.32); }
 
+  .contact-list-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+    margin-top: 10px;
+  }
+  .contact-card-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .contact-card-item:hover {
+    background: #eff6ff;
+    border-color: #2563eb;
+  }
+  .contact-card-name { font-size: 13.5px; font-weight: 700; color: #0f172a; }
+  .contact-card-phone { font-size: 11.5px; font-weight: 600; color: #16a34a; margin-top: 2px; }
+  body.dark-theme .contact-card-item {
+    background: rgba(30, 41, 59, 0.9);
+    border-color: rgba(148, 163, 184, 0.3);
+  }
+  body.dark-theme .contact-card-item:hover {
+    background: rgba(37, 99, 235, 0.25);
+    border-color: #60a5fa;
+  }
+  body.dark-theme .contact-card-name { color: #f8fafc; }
+
   .hidden { display: none !important; }
 
   #printArea { display: none; }
 
   @media print {
     body { background: #fff !important; background-image: none !important; color: #000 !important; padding: 0; margin: 0; display: block; }
-    #loginScreen, #appDashboard, #editModal, #billViewerModal, #forgotModal, #notifCenterModal, #profileSettingsModal, #loadingOverlay, #toastContainer { display: none !important; }
+    #loginScreen, #appDashboard, #editModal, #billViewerModal, #forgotModal, #notifCenterModal, #profileSettingsModal, #contactPickerModal, #loadingOverlay, #toastContainer { display: none !important; }
     #printArea {
       display: block !important;
       width: 100%;
@@ -969,7 +1004,7 @@
     <div class="user-chip" onclick="openProfileSettings()" title="Open Profile & Settings">
       <img id="headerPhoto" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik">
       <span id="headerName">💼 Ashik's Wallet</span>
-      <span style="font-size:12px; opacity:0.65;"> </span>
+      <span style="font-size:12px; opacity:0.65;">⚙️</span>
     </div>
     <div class="header-actions">
       <button type="button" class="icon-pill-btn" id="privacyBtn" onclick="toggleBalancePrivacy()" title="Show/Hide Balances">🙈</button>
@@ -1319,6 +1354,43 @@
   </div>
 </div>
 
+<div class="modal-backdrop hidden" id="contactPickerModal">
+  <div class="modal-box" style="max-width: 430px;">
+    <div class="modal-header">
+      <h3>📇 Select or Add Loan Contact</h3>
+      <button type="button" class="close-modal" onclick="closeContactPickerModal()">×</button>
+    </div>
+
+    <div id="phoneBookBtnWrap" style="margin-bottom: 12px;">
+      <button type="button" class="submit-btn" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);" onclick="triggerPhoneContactPicker()">📱 Open Phone Contact List</button>
+    </div>
+
+    <div style="background: rgba(37, 99, 235, 0.05); border: 1px dashed #93c5fd; border-radius: 12px; padding: 12px; margin-bottom: 12px;">
+      <div style="font-size: 11px; font-weight: 800; color: #2563eb; text-transform: uppercase; margin-bottom: 8px;">➕ Add / Update Contact & WhatsApp Number</div>
+      <div class="modal-grid" style="margin-bottom: 8px;">
+        <div>
+          <label>👤 Name</label>
+          <input type="text" id="cpNewName" placeholder="Person name...">
+        </div>
+        <div>
+          <label>📱 WhatsApp Number</label>
+          <input type="tel" id="cpNewPhone" placeholder="e.g. 9876543210">
+        </div>
+      </div>
+      <button type="button" class="submit-btn" style="padding: 9px; font-size: 13px;" onclick="saveAndSelectManualContact()">✅ Save & Select Contact</button>
+    </div>
+
+    <div>
+      <label>📋 Saved Loan Contacts (Tap to Select)</label>
+      <div class="contact-list-box" id="cpSavedList"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="cancel-btn" onclick="closeContactPickerModal()">✖️ Close</button>
+    </div>
+  </div>
+</div>
+
 <div id="printArea"></div>
 
 <script>
@@ -1551,8 +1623,19 @@
     return digits;
   }
 
+  let activeContactTargetInput = null;
+  let pendingWhatsAppContext = null;
+
+  function canUseNativeContactPicker() {
+    try {
+      return ('contacts' in navigator && navigator.contacts && typeof navigator.contacts.select === 'function');
+    } catch (e) {
+      return false;
+    }
+  }
+
   async function selectContactFromPhone() {
-    if ('contacts' in navigator && navigator.contacts && typeof navigator.contacts.select === 'function') {
+    if (canUseNativeContactPicker()) {
       try {
         const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
         if (contacts && contacts.length > 0) {
@@ -1569,65 +1652,164 @@
     return { supported: false, cancelled: false, name: "", tel: "" };
   }
 
+  function renderSavedContactsInPicker() {
+    const listEl = document.getElementById('cpSavedList');
+    if (!listEl) return;
+    const phonesMap = getStoredLoanPhones();
+    const savedPeople = JSON.parse(localStorage.getItem("custom_loan_people") || "[]")
+      .filter(p => p && p.toUpperCase() !== "SBI" && p.toUpperCase() !== "BOI");
+
+    const allNamesMap = {};
+    savedPeople.forEach(p => { allNamesMap[p.toLowerCase()] = p; });
+    Object.keys(phonesMap).forEach(k => {
+      if (!allNamesMap[k]) allNamesMap[k] = k.charAt(0).toUpperCase() + k.slice(1);
+    });
+
+    const entries = Object.entries(allNamesMap).sort((a, b) => a[1].localeCompare(b[1]));
+    if (entries.length === 0) {
+      listEl.innerHTML = `<div style="color:#64748b; font-size:12px; padding:8px 0;">No saved contacts yet. Add one above or pick from your phone.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = entries.map(([key, displayName]) => {
+      const ph = phonesMap[key] || "";
+      const safeName = displayName.replace(/'/g, "\'");
+      const safePh = ph.replace(/'/g, "\'");
+      return `
+        <div class="contact-card-item" onclick="applySelectedContact('${safeName}', '${safePh}')">
+          <div>
+            <div class="contact-card-name">👤 ${displayName}</div>
+            <div class="contact-card-phone">${ph ? '📱 ' + ph : '⚠️ No WhatsApp number saved'}</div>
+          </div>
+          <span style="font-size:12px; font-weight:700; color:#2563eb;">Select ➔</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openContactPickerModal(prefillName = "") {
+    const phoneBtnWrap = document.getElementById('phoneBookBtnWrap');
+    if (phoneBtnWrap) {
+      phoneBtnWrap.classList.toggle('hidden', !canUseNativeContactPicker());
+    }
+    const nameInput = document.getElementById('cpNewName');
+    const phoneInput = document.getElementById('cpNewPhone');
+    if (nameInput) nameInput.value = prefillName || "";
+    if (phoneInput) phoneInput.value = prefillName ? getLoanPhone(prefillName) : "";
+    renderSavedContactsInPicker();
+    document.getElementById('contactPickerModal').classList.remove('hidden');
+  }
+
+  function closeContactPickerModal() {
+    document.getElementById('contactPickerModal').classList.add('hidden');
+    activeContactTargetInput = null;
+    pendingWhatsAppContext = null;
+  }
+
+  function applySelectedContact(name, phone) {
+    if (name) addNameToMemory(name, true);
+    if (name && phone) saveLoanPhone(name, phone);
+
+    if (activeContactTargetInput) {
+      activeContactTargetInput.value = name;
+      showToast(`✅ ${name}${phone ? ' (' + phone + ')' : ''} selected!`, "success");
+    }
+
+    const waCtx = pendingWhatsAppContext;
+    closeContactPickerModal();
+
+    if (waCtx) {
+      const finalPhone = phone || getLoanPhone(waCtx.personName) || getLoanPhone(name);
+      if (finalPhone) {
+        launchWhatsAppWithPhone(waCtx.personName, waCtx.amount, waCtx.remDate, finalPhone);
+      } else {
+        showToast("⚠️ Please enter a WhatsApp number for this contact", "error");
+      }
+    }
+  }
+
+  function saveAndSelectManualContact() {
+    const name = document.getElementById('cpNewName').value.trim();
+    const phone = document.getElementById('cpNewPhone').value.trim();
+    if (!name) {
+      showToast("⚠️ Enter person name first", "error");
+      return;
+    }
+    applySelectedContact(name, phone);
+  }
+
+  async function triggerPhoneContactPicker() {
+    triggerHaptic(18);
+    const result = await selectContactFromPhone();
+    if (result.supported && !result.cancelled) {
+      const chosenName = result.name || (pendingWhatsAppContext ? pendingWhatsAppContext.personName : "");
+      if (chosenName) {
+        applySelectedContact(chosenName, result.tel || "");
+      }
+    }
+  }
+
   async function pickLoanContact(btnEl) {
     triggerHaptic(18);
     const row = btnEl.closest('.entry-row');
     const srcInput = row ? row.querySelector('.f-source') : null;
     if (!srcInput) return;
 
-    const result = await selectContactFromPhone();
-    if (result.supported) {
-      if (result.cancelled) return;
-      if (result.name) {
-        srcInput.value = result.name;
-        addNameToMemory(result.name, true);
+    // Directly open phone contact picker if supported on mobile Chrome; otherwise open Contact Picker Modal
+    if (canUseNativeContactPicker()) {
+      const result = await selectContactFromPhone();
+      if (!result.cancelled) {
+        if (result.name) {
+          srcInput.value = result.name;
+          addNameToMemory(result.name, true);
+        }
+        if (result.tel && result.name) {
+          saveLoanPhone(result.name, result.tel);
+          showToast(`✅ ${result.name} (${result.tel}) selected!`, "success");
+        } else if (result.name) {
+          showToast(`✅ ${result.name} selected!`, "success");
+        }
+        return;
       }
-      if (result.tel && result.name) {
-        saveLoanPhone(result.name, result.tel);
-        showToast(`✅ ${result.name} (${result.tel}) selected!`, "success");
-      } else if (result.name) {
-        showToast(`✅ ${result.name} selected!`, "success");
-      }
-      return;
     }
 
-    showToast("⚠️ ഫോണിലെ Chrome ബ്രൗസറിൽ തുറന്നാലേ നേരിട്ട് Contact List തുറക്കുകയുള്ളൂ. താഴെ പേര് ടൈപ്പ് ചെയ്യാം.", "info");
-    srcInput.focus();
+    pendingWhatsAppContext = null;
+    activeContactTargetInput = srcInput;
+    openContactPickerModal(srcInput.value.trim());
+  }
+
+  function launchWhatsAppWithPhone(personName, amount, remDate, rawPhone) {
+    const waPhone = formatWhatsAppNumber(rawPhone);
+    if (!waPhone) {
+      showToast("⚠️ Invalid WhatsApp number", "error");
+      return;
+    }
+    const dueText = remDate ? ` (Due Date: ${getFormattedDateParts(remDate).dmy})` : "";
+    const msg = `Hi ${personName}, gentle reminder regarding the pending loan of ${formatINR(amount)}${dueText}. Please let me know once convenient.`;
+    const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
   }
 
   async function sendWhatsAppLoanReminder(personName, amount, remDate) {
     triggerHaptic([25, 25, 40]);
     let storedPhone = getLoanPhone(personName);
-
-    if (!storedPhone) {
-      const result = await selectContactFromPhone();
-      if (result.supported) {
-        if (result.cancelled) return;
-        if (result.tel) {
-          saveLoanPhone(personName, result.tel);
-          storedPhone = result.tel;
-        } else {
-          showToast("⚠️ തിരഞ്ഞെടുത്ത കോൺടാക്റ്റിൽ ഫോൺ നമ്പർ ഇല്ല!", "error");
-          return;
-        }
-      } else {
-        const entered = prompt(`${personName}-ന്റെ WhatsApp നമ്പർ നൽകുക (ഉദാ: 9876543210):`);
-        if (!entered || !entered.trim()) return;
-        saveLoanPhone(personName, entered.trim());
-        storedPhone = entered.trim();
-      }
-    }
-
-    const waPhone = formatWhatsAppNumber(storedPhone);
-    if (!waPhone) {
-      showToast("⚠️ ശരിയായ WhatsApp നമ്പർ ലഭ്യമല്ല", "error");
+    if (storedPhone) {
+      launchWhatsAppWithPhone(personName, amount, remDate, storedPhone);
       return;
     }
 
-    const dueText = remDate ? ` (Due Date: ${getFormattedDateParts(remDate).dmy})` : "";
-    const msg = `Hi ${personName}, gentle reminder regarding the pending loan of ${formatINR(amount)}${dueText}. Please let me know once convenient.`;
-    const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
-    window.open(waUrl, "_blank", "noopener,noreferrer");
+    if (canUseNativeContactPicker()) {
+      const result = await selectContactFromPhone();
+      if (!result.cancelled && result.tel) {
+        saveLoanPhone(personName, result.tel);
+        launchWhatsAppWithPhone(personName, amount, remDate, result.tel);
+        return;
+      }
+    }
+
+    activeContactTargetInput = null;
+    pendingWhatsAppContext = { personName, amount, remDate };
+    openContactPickerModal(personName);
   }
 
   // HASH URL ROUTING & DYNAMIC TAB TITLE (#/SBI/Income, #/BOI/History, etc.)
@@ -1891,6 +2073,7 @@
     document.getElementById('forgotModal').classList.add('hidden');
     document.getElementById('notifCenterModal').classList.add('hidden');
     document.getElementById('profileSettingsModal').classList.add('hidden');
+    document.getElementById('contactPickerModal').classList.add('hidden');
   }
 
   document.getElementById('forgotForm').addEventListener('submit', function(e) {
