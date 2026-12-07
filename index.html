@@ -1244,10 +1244,7 @@
       <div class="modal-grid">
         <div>
           <label id="editSourceLabel">📂 Source / Category</label>
-          <div class="source-input-wrap">
-            <input type="text" id="editSource" list="sourceList" autocomplete="off" required>
-            <button type="button" class="contact-pick-btn hidden" id="editContactPickBtn" onclick="pickEditLoanContact()" title="Pick from Contacts">📇</button>
-          </div>
+          <input type="text" id="editSource" list="sourceList" autocomplete="off" required>
         </div>
         <div>
           <label>💵 Amount (₹)</label>
@@ -1767,16 +1764,6 @@
     openContactPickerModal(srcInput.value.trim());
   }
 
-  function pickEditLoanContact() {
-    triggerHaptic(18);
-    const editSrcInput = document.getElementById('editSource');
-    if (!editSrcInput) return;
-
-    pendingWhatsAppContext = null;
-    activeContactTargetInput = editSrcInput;
-    openContactPickerModal(editSrcInput.value.trim());
-  }
-
   function getLatestLoanNoteForPerson(personName) {
     const key = String(personName || "").trim().toLowerCase();
     if (!key) return "";
@@ -1978,6 +1965,7 @@
     currentAccount = account;
     applyAccountModeUI(false);
     loadData(true);
+    showToast(account === 'BOI' ? "🏛️ Switched to BOI " : "🏦 Switched to SBI ", "info");
   }
 
   function applyAccountModeUI(replaceHash = false) {
@@ -2288,7 +2276,11 @@
         await Notification.requestPermission();
       } catch (e) {}
     }
-
+    if (enabled) {
+      addNotificationToCenter(`⏰ Daily entry reminder set for ${cfg.time}`, "info");
+    } else {
+      addNotificationToCenter("🔕 Daily entry reminder turned off", "info");
+    }
   }
 
   function saveDailyReminderTime() {
@@ -2297,7 +2289,7 @@
     cfg.time = timeInput ? timeInput.value : "21:00";
     cfg.lastNotifiedDate = ""; // Allow re-triggering if new time is later today
     saveDailyReminderConfig(cfg);
-
+    addNotificationToCenter(`🕒 Daily entry reminder time updated to ${cfg.time}`, "info");
   }
 
   function triggerDailyEntryNotification(timeStr) {
@@ -2365,6 +2357,7 @@
     localStorage.setItem("ashik_wallet_theme", isDark ? "dark" : "light");
     const toggle = document.getElementById("darkThemeToggle");
     if (toggle) toggle.checked = isDark;
+    showToast(isDark ? "🌙 Night Mode Enabled" : "☀️ Day Mode Enabled", "info");
   }
 
   function animateValue(el, start, end, duration = 650) {
@@ -3726,10 +3719,6 @@
     modeSelect.innerHTML = cfg.modeOptions;
     sourceInput.setAttribute('list', cfg.listId);
     editBillGroup.classList.toggle('hidden', type !== 'Expense');
-    const editPickBtn = document.getElementById('editContactPickBtn');
-    if (editPickBtn) {
-      editPickBtn.classList.toggle('hidden', type !== 'Loan');
-    }
 
     if (selectedMode) {
       if (!Array.from(modeSelect.options).some(o => o.value === selectedMode)) {
