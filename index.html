@@ -1362,7 +1362,7 @@
     </div>
 
     <div id="phoneBookBtnWrap" style="margin-bottom: 12px;">
-      <button type="button" class="submit-btn" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);" onclick="triggerPhoneContactPicker()">📱 Open Phone Contact List</button>
+      <button type="button" class="submit-btn" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);" onclick="triggerPhoneContactPicker()">📱 Select from Phone Contacts</button>
     </div>
 
     <div style="background: rgba(37, 99, 235, 0.05); border: 1px dashed #93c5fd; border-radius: 12px; padding: 12px; margin-bottom: 12px;">
@@ -1688,10 +1688,6 @@
   }
 
   function openContactPickerModal(prefillName = "") {
-    const phoneBtnWrap = document.getElementById('phoneBookBtnWrap');
-    if (phoneBtnWrap) {
-      phoneBtnWrap.classList.toggle('hidden', !canUseNativeContactPicker());
-    }
     const nameInput = document.getElementById('cpNewName');
     const phoneInput = document.getElementById('cpNewPhone');
     if (nameInput) nameInput.value = prefillName || "";
@@ -1740,42 +1736,48 @@
 
   async function triggerPhoneContactPicker() {
     triggerHaptic(18);
+    if (!canUseNativeContactPicker()) {
+      showToast("⚠️ Direct Phone Contact Picker is only supported in Chrome on Android (HTTPS). Please enter the name and number below.", "info");
+      const nameInput = document.getElementById('cpNewName');
+      if (nameInput) nameInput.focus();
+      return;
+    }
     const result = await selectContactFromPhone();
     if (result.supported && !result.cancelled) {
       const chosenName = result.name || (pendingWhatsAppContext ? pendingWhatsAppContext.personName : "");
       if (chosenName) {
         applySelectedContact(chosenName, result.tel || "");
+      } else {
+        showToast("⚠️ Selected contact has no name", "error");
       }
     }
   }
 
-  async function pickLoanContact(btnEl) {
+  function pickLoanContact(btnEl) {
     triggerHaptic(18);
     const row = btnEl.closest('.entry-row');
     const srcInput = row ? row.querySelector('.f-source') : null;
     if (!srcInput) return;
 
-    // Directly open phone contact picker if supported on mobile Chrome; otherwise open Contact Picker Modal
-    if (canUseNativeContactPicker()) {
-      const result = await selectContactFromPhone();
-      if (!result.cancelled) {
-        if (result.name) {
-          srcInput.value = result.name;
-          addNameToMemory(result.name, true);
-        }
-        if (result.tel && result.name) {
-          saveLoanPhone(result.name, result.tel);
-          showToast(`✅ ${result.name} (${result.tel}) selected!`, "success");
-        } else if (result.name) {
-          showToast(`✅ ${result.name} selected!`, "success");
-        }
-        return;
-      }
-    }
-
     pendingWhatsAppContext = null;
     activeContactTargetInput = srcInput;
     openContactPickerModal(srcInput.value.trim());
+  }
+
+  function getLatestLoanNoteForPerson(personName) {
+    const key = String(personName || "").trim().toLowerCase();
+    if (!key) return "";
+    // Search allTransactions (newest first) for a Gave Loan entry matching this person with a note
+    for (let i = 0; i < allTransactions.length; i++) {
+      const tx = allTransactions[i];
+      if (tx.type === 'Loan' && String(tx.source || "").trim().toLowerCase() === key) {
+        const note = String(tx.notes || "").trim();
+        if (note && note.toLowerCase() !== "loan settlement") {
+          return note;
+        }
+      }
+    }
+    return "";
   }
 
   function launchWhatsAppWithPhone(personName, amount, remDate, rawPhone) {
@@ -1784,27 +1786,20 @@
       showToast("⚠️ Invalid WhatsApp number", "error");
       return;
     }
+    const noteText = getLatestLoanNoteForPerson(personName);
+    const reasonPart = noteText ? ` for "${noteText}"` : "";
     const dueText = remDate ? ` (Due Date: ${getFormattedDateParts(remDate).dmy})` : "";
-    const msg = `Hi ${personName}, gentle reminder regarding the pending loan of ${formatINR(amount)}${dueText}. Please let me know once convenient.`;
+    const msg = `Hi ${personName}, gentle reminder regarding the pending loan of ${formatINR(amount)}${reasonPart}${dueText}. Please let me know once convenient.`;
     const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
     window.open(waUrl, "_blank", "noopener,noreferrer");
   }
 
-  async function sendWhatsAppLoanReminder(personName, amount, remDate) {
+  function sendWhatsAppLoanReminder(personName, amount, remDate) {
     triggerHaptic([25, 25, 40]);
-    let storedPhone = getLoanPhone(personName);
+    const storedPhone = getLoanPhone(personName);
     if (storedPhone) {
       launchWhatsAppWithPhone(personName, amount, remDate, storedPhone);
       return;
-    }
-
-    if (canUseNativeContactPicker()) {
-      const result = await selectContactFromPhone();
-      if (!result.cancelled && result.tel) {
-        saveLoanPhone(personName, result.tel);
-        launchWhatsAppWithPhone(personName, amount, remDate, result.tel);
-        return;
-      }
     }
 
     activeContactTargetInput = null;
@@ -2476,19 +2471,7 @@
     }
   }
 
-  function enableAutoFullscreen() {
-    const elem = document.documentElement;
-    if (!document.fullscreenElement) {
-      if (elem.requestFullscreen) {
-        elem.requestFullscreen().catch(() => {});
-      } else if (elem.webkitRequestFullscreen) {
-        elem.webkitRequestFullscreen();
-      }
-    }
-  }
 
-  document.addEventListener('click', enableAutoFullscreen, { once: true });
-  document.addEventListener('keydown', enableAutoFullscreen, { once: true });
 
   function renderExpenseChart() {
     if (typeof Chart === 'undefined') return;
