@@ -926,7 +926,7 @@
 
 <div class="toast-container" id="toastContainer"></div>
 
-<div class="loading-overlay" id="loadingOverlay">
+<div class="loading-overlay hidden" id="loadingOverlay">
   <div class="loader-box">
     <div class="spinner"></div>
     <div class="loader-text" id="loadingText">⏳ Please wait</div>
@@ -2554,22 +2554,25 @@
     }
     const overlay = document.getElementById('loadingOverlay');
     const textEl = document.getElementById('loadingText');
-    textEl.innerText = message || "⏳ Please wait";
-    overlay.classList.remove('hidden');
+    if (textEl) textEl.innerText = message || "⏳ Please wait";
+    if (overlay) overlay.classList.remove('hidden');
 
     setTimeout(() => {
-      overlay.classList.add('hidden');
+      if (overlay) overlay.classList.add('hidden');
       if (typeof callback === 'function') callback();
     }, durationMs);
   }
 
   function showLoader(message) {
-    document.getElementById('loadingText').innerText = message || "⏳ Please wait";
-    document.getElementById('loadingOverlay').classList.remove('hidden');
+    const textEl = document.getElementById('loadingText');
+    const overlay = document.getElementById('loadingOverlay');
+    if (textEl) textEl.innerText = message || "⏳ Please wait";
+    if (overlay) overlay.classList.remove('hidden');
   }
 
   function hideLoader() {
-    document.getElementById('loadingOverlay').classList.add('hidden');
+    const overlay = document.getElementById('loadingOverlay');
+    if (overlay) overlay.classList.add('hidden');
   }
 
   function switchTabWithLoader(type) {
