@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ptracker-pwa-v5';
+const CACHE_NAME = 'ptracker-pwa-v6';
 const ASSETS = [
   './',
   './index.html',
