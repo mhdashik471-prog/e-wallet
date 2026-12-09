@@ -1147,6 +1147,43 @@
           <canvas id="momChart"></canvas>
         </div>
       </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>📉 Monthly Income vs Expense (12 Months)</span>
+          <span style="font-size:11px; color:#64748b; font-weight:600;">🟢 Income vs 🔴 Expense</span>
+        </div>
+        <div style="position: relative; height: 260px; width: 100%;">
+          <canvas id="monthlyIncExpChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>📆 Daily Expense Timeline</span>
+          <select id="dailyTimelineDays" class="chart-filter-select" onchange="renderDailyExpenseTimelineChart()" title="Select Timeline Range">
+            <option value="30" selected>🗓️ Last 30 Days</option>
+            <option value="14">🗓️ Last 14 Days</option>
+            <option value="60">🗓️ Last 60 Days</option>
+          </select>
+        </div>
+        <div style="position: relative; height: 250px; width: 100%;">
+          <canvas id="dailyTimelineChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>📊 Yearly Growth Comparison</span>
+          <select id="yearlyGrowthMetric" class="chart-filter-select" onchange="renderYearlyGrowthChart()" title="Select Metric">
+            <option value="Expense" selected>💸 Yearly Expense</option>
+            <option value="Income">💰 Yearly Income</option>
+          </select>
+        </div>
+        <div style="position: relative; height: 270px; width: 100%;">
+          <canvas id="yearlyGrowthChart"></canvas>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1411,6 +1448,9 @@
   let latestBalances = { cash: 0, upi: 0, total: 0 };
   let expenseChartInstance = null;
   let momChartInstance = null;
+  let monthlyIncExpChartInstance = null;
+  let dailyTimelineChartInstance = null;
+  let yearlyGrowthChartInstance = null;
   let autoLogoutTimer = null;
   let isHandlingHashChange = false;
   let checkReminderOnThisLoad = false;
@@ -1637,6 +1677,83 @@
     }
   }
 
+  function supportsContactFileInput() {
+    try {
+      const inp = document.createElement('input');
+      return ('capture' in inp);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function parseVCardText(vcfText) {
+    if (!vcfText) return { name: "", tel: "" };
+    const lines = String(vcfText).replace(/
+/g, "
+").split("
+");
+    let name = "";
+    let tel = "";
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!name && /^FN(\;[^:]*)?:/i.test(line)) {
+        name = line.replace(/^FN(\;[^:]*)?:/i, "").trim();
+      } else if (!name && /^N(\;[^:]*)?:/i.test(line)) {
+        const parts = line.replace(/^N(\;[^:]*)?:/i, "").split(";").map(p => p.trim()).filter(Boolean);
+        if (parts.length > 0) name = parts.reverse().join(" ").trim();
+      }
+      if (!tel && /^TEL(\;[^:]*)?:/i.test(line)) {
+        tel = line.replace(/^TEL(\;[^:]*)?:/i, "").trim();
+      }
+    }
+    return { name, tel };
+  }
+
+  function pickContactViaVCardFile() {
+    return new Promise((resolve) => {
+      try {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'text/vcard,text/x-vcard,.vcf';
+        input.style.position = 'fixed';
+        input.style.left = '-9999px';
+        document.body.appendChild(input);
+
+        let settled = false;
+        const finish = (res) => {
+          if (settled) return;
+          settled = true;
+          try { input.remove(); } catch (e) {}
+          resolve(res);
+        };
+
+        input.addEventListener('change', () => {
+          const file = input.files && input.files[0];
+          if (!file) return finish({ ok: false, name: "", tel: "" });
+          const reader = new FileReader();
+          reader.onload = () => {
+            const parsed = parseVCardText(reader.result);
+            finish({ ok: true, name: parsed.name, tel: parsed.tel });
+          };
+          reader.onerror = () => finish({ ok: false, name: "", tel: "" });
+          reader.readAsText(file);
+        }, { once: true });
+
+        window.addEventListener('focus', () => {
+          setTimeout(() => {
+            if (!settled && (!input.files || input.files.length === 0)) {
+              finish({ ok: false, name: "", tel: "" });
+            }
+          }, 800);
+        }, { once: true });
+
+        input.click();
+      } catch (e) {
+        resolve({ ok: false, name: "", tel: "" });
+      }
+    });
+  }
+
   async function selectContactFromPhone() {
     if (canUseNativeContactPicker()) {
       try {
@@ -1648,9 +1765,13 @@
           return { supported: true, cancelled: false, name, tel };
         }
         return { supported: true, cancelled: true, name: "", tel: "" };
-      } catch (err) {
-        return { supported: true, cancelled: true, name: "", tel: "" };
-      }
+      } catch (err) {}
+    }
+
+    // Fallback for Samsung Internet / browsers without navigator.contacts: vCard (.vcf) contact share/export
+    const vcfRes = await pickContactViaVCardFile();
+    if (vcfRes.ok && (vcfRes.name || vcfRes.tel)) {
+      return { supported: true, cancelled: false, name: vcfRes.name, tel: vcfRes.tel };
     }
     return { supported: false, cancelled: false, name: "", tel: "" };
   }
@@ -1739,21 +1860,17 @@
 
   async function triggerPhoneContactPicker() {
     triggerHaptic(18);
-    if (!canUseNativeContactPicker()) {
-      showToast("⚠️ Direct Phone Contact Picker is only supported in Chrome on Android (HTTPS). Please enter the name and number below.", "info");
-      const nameInput = document.getElementById('cpNewName');
-      if (nameInput) nameInput.focus();
-      return;
-    }
     const result = await selectContactFromPhone();
     if (result.supported && !result.cancelled) {
       const chosenName = result.name || (pendingWhatsAppContext ? pendingWhatsAppContext.personName : "");
-      if (chosenName) {
-        applySelectedContact(chosenName, result.tel || "");
-      } else {
-        showToast("⚠️ Selected contact has no name", "error");
+      if (chosenName || result.tel) {
+        applySelectedContact(chosenName || "Contact", result.tel || "");
+        return;
       }
     }
+    showToast("⚠️ Samsung Browser does not support direct contact popup. Type or paste name & number below.", "info");
+    const nameInput = document.getElementById('cpNewName');
+    if (nameInput) nameInput.focus();
   }
 
   function pickLoanContact(btnEl) {
@@ -1780,7 +1897,6 @@
   function getLatestLoanNoteForPerson(personName) {
     const key = String(personName || "").trim().toLowerCase();
     if (!key) return "";
-    // Search allTransactions (newest first) for a Gave Loan entry matching this person with a note
     for (let i = 0; i < allTransactions.length; i++) {
       const tx = allTransactions[i];
       if (tx.type === 'Loan' && String(tx.source || "").trim().toLowerCase() === key) {
@@ -1956,6 +2072,9 @@
       if (section === 'Insights') {
         renderExpenseChart();
         renderMonthOverMonthChart();
+        renderMonthlyIncExpChart();
+        renderDailyExpenseTimelineChart();
+        renderYearlyGrowthChart();
       } else if (section === 'History') {
         applyFilter();
       }
@@ -2674,6 +2793,285 @@
     });
   }
 
+  function renderMonthlyIncExpChart() {
+    if (typeof Chart === 'undefined') return;
+    const canvas = document.getElementById('monthlyIncExpChart');
+    if (!canvas) return;
+
+    const now = new Date();
+    const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    const keys = [];
+    const labels = [];
+    const incMap = {};
+    const expMap = {};
+
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const key = `${y}-${m}`;
+      keys.push(key);
+      labels.push(monthNames[d.getMonth()]);
+      incMap[key] = 0;
+      expMap[key] = 0;
+    }
+
+    allTransactions.forEach(t => {
+      if (!t.date) return;
+      const iso = normalizeDateToISO(t.date);
+      const ym = iso.slice(0, 7);
+      if (incMap[ym] === undefined) return;
+      const amt = Number(t.amount) || 0;
+      if (t.type === 'Income') incMap[ym] += amt;
+      else if (t.type === 'Expense') expMap[ym] += amt;
+    });
+
+    const expData = keys.map(k => expMap[k]);
+    const incData = keys.map(k => incMap[k]);
+
+    if (monthlyIncExpChartInstance) {
+      monthlyIncExpChartInstance.destroy();
+    }
+
+    monthlyIncExpChartInstance = new Chart(canvas.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Expense',
+            data: expData,
+            borderColor: '#ef4444',
+            backgroundColor: 'rgba(239, 68, 68, 0.14)',
+            pointBackgroundColor: '#ffffff',
+            pointBorderColor: '#ef4444',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            borderWidth: 2.5,
+            tension: 0.4,
+            fill: true
+          },
+          {
+            label: 'Income',
+            data: incData,
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.14)',
+            pointBackgroundColor: '#ffffff',
+            pointBorderColor: '#10b981',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            borderWidth: 2.5,
+            tension: 0.4,
+            fill: true
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 10, font: { size: 12, weight: 'bold' } }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                return ` ${ctx.dataset.label}: ${formatINR(ctx.parsed.y || 0)}`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { font: { size: 10 } } },
+          x: { ticks: { font: { size: 10 }, maxRotation: 45, minRotation: 45 } }
+        }
+      }
+    });
+  }
+
+  function renderDailyExpenseTimelineChart() {
+    if (typeof Chart === 'undefined') return;
+    const canvas = document.getElementById('dailyTimelineChart');
+    if (!canvas) return;
+
+    const daysSelect = document.getElementById('dailyTimelineDays');
+    const numDays = daysSelect ? (parseInt(daysSelect.value, 10) || 30) : 30;
+    const monthShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    const dateKeys = [];
+    const labels = [];
+    const dayMap = {};
+
+    for (let i = numDays - 1; i >= 0; i--) {
+      const iso = getDateOffsetISO(-i);
+      dateKeys.push(iso);
+      dayMap[iso] = 0;
+      const parts = iso.split('-');
+      const dNum = parts[2];
+      const mIdx = parseInt(parts[1], 10) - 1;
+      labels.push(`${dNum} ${monthShort[mIdx] || ''}`);
+    }
+
+    allTransactions.forEach(t => {
+      if (t.type !== 'Expense' || !t.date) return;
+      const iso = normalizeDateToISO(t.date);
+      if (dayMap[iso] !== undefined) {
+        dayMap[iso] += (Number(t.amount) || 0);
+      }
+    });
+
+    const values = dateKeys.map(k => dayMap[k]);
+
+    if (dailyTimelineChartInstance) {
+      dailyTimelineChartInstance.destroy();
+    }
+
+    dailyTimelineChartInstance = new Chart(canvas.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Daily Expense',
+            data: values,
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37, 99, 235, 0.14)',
+            pointBackgroundColor: '#2563eb',
+            pointBorderColor: '#2563eb',
+            pointRadius: 3.5,
+            borderWidth: 2.5,
+            tension: 0.4,
+            fill: true
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                return ` Expense: ${formatINR(ctx.parsed.y || 0)}`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { font: { size: 10 } } },
+          x: { ticks: { font: { size: 10 }, maxTicksLimit: 9, maxRotation: 30, minRotation: 30 } }
+        }
+      }
+    });
+  }
+
+  function renderYearlyGrowthChart() {
+    if (typeof Chart === 'undefined') return;
+    const canvas = document.getElementById('yearlyGrowthChart');
+    if (!canvas) return;
+
+    const metricSel = document.getElementById('yearlyGrowthMetric');
+    const metric = metricSel ? metricSel.value : 'Expense';
+    const yearTotals = {};
+
+    allTransactions.forEach(t => {
+      if (t.type !== metric || !t.date) return;
+      const iso = normalizeDateToISO(t.date);
+      const y = iso.slice(0, 4);
+      if (/^\d{4}$/.test(y)) {
+        yearTotals[y] = (yearTotals[y] || 0) + (Number(t.amount) || 0);
+      }
+    });
+
+    const currYearStr = String(new Date().getFullYear());
+    if (Object.keys(yearTotals).length === 0) {
+      yearTotals[currYearStr] = 0;
+    }
+
+    const years = Object.keys(yearTotals).sort();
+    const values = years.map(y => yearTotals[y]);
+
+    if (yearlyGrowthChartInstance) {
+      yearlyGrowthChartInstance.destroy();
+    }
+
+    const growthLabelsPlugin = {
+      id: 'yearlyGrowthLabels',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        const meta = chart.getDatasetMeta(0);
+        if (!meta || !meta.data) return;
+
+        ctx.save();
+        ctx.font = 'bold 11px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+
+        meta.data.forEach((bar, i) => {
+          if (i === 0) return;
+          const prevVal = values[i - 1];
+          const currVal = values[i];
+          if (prevVal <= 0 && currVal <= 0) return;
+
+          let pctText = '';
+          let isUp = true;
+          if (prevVal <= 0 && currVal > 0) {
+            pctText = '+100%';
+            isUp = true;
+          } else {
+            const diffPct = Math.round(((currVal - prevVal) / prevVal) * 100);
+            isUp = diffPct >= 0;
+            pctText = `${diffPct >= 0 ? '+' : ''}${diffPct}%`;
+          }
+
+          const arrow = isUp ? '↑' : '↓';
+          ctx.fillStyle = isUp ? '#16a34a' : '#dc2626';
+          ctx.fillText(`${pctText} ${arrow}`, bar.x, bar.y - 8);
+        });
+
+        ctx.restore();
+      }
+    };
+
+    yearlyGrowthChartInstance = new Chart(canvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: years,
+        datasets: [
+          {
+            label: `Yearly ${metric}`,
+            data: values,
+            backgroundColor: '#2563eb',
+            borderRadius: 6,
+            maxBarThickness: 42
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { top: 24 } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                return ` ${metric}: ${formatINR(ctx.parsed.y || 0)}`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { font: { size: 10 } } },
+          x: { ticks: { font: { size: 11, weight: 'bold' } } }
+        }
+      },
+      plugins: [growthLabelsPlugin]
+    });
+  }
+
   function getDateOffsetISO(daysOffset) {
     const d = new Date();
     d.setDate(d.getDate() + daysOffset);
@@ -2723,6 +3121,9 @@
     renderLoanLedger();
     renderExpenseChart();
     renderMonthOverMonthChart();
+    renderMonthlyIncExpChart();
+    renderDailyExpenseTimelineChart();
+    renderYearlyGrowthChart();
     applyFilter();
 
     if (checkReminderOnThisLoad) {
