@@ -336,6 +336,7 @@
     cursor: pointer;
     background: transparent;
     color: #475569;
+    text-decoration: none;
     transition: all 0.2s ease;
     display: flex;
     align-items: center;
@@ -455,6 +456,7 @@
     cursor: pointer;
     background: transparent;
     color: #cbd5e1;
+    text-decoration: none;
     transition: all 0.2s ease;
     display: flex;
     align-items: center;
@@ -497,7 +499,7 @@
   .mom-diff { font-size: 11px; font-weight: 700; margin-top: 2px; }
 
   .type-toggle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-  .type-btn { padding: 11px 6px; border: 2px solid var(--border); background: #fff; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; transition: 0.15s; color: #1e293b; }
+  .type-btn { padding: 11px 6px; border: 2px solid var(--border); background: #fff; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px; transition: 0.15s; color: #1e293b; text-decoration: none; display: flex; align-items: center; justify-content: center; text-align: center; }
   .type-btn.active.inc { border-color: var(--income); background: #dcfce7; color: var(--income); }
   .type-btn.active.exp { border-color: var(--expense); background: #fee2e2; color: var(--expense); }
   .type-btn.active.trn { border-color: var(--transfer); background: #fef3c7; color: var(--transfer); }
@@ -1017,8 +1019,8 @@
 
   <!-- BANK ACCOUNT SWITCHER -->
   <div class="bank-switcher">
-    <button type="button" class="bank-btn active sbi" id="bankBtnSBI" onclick="switchBankAccount('SBI')">🏦 SBI </button>
-    <button type="button" class="bank-btn boi" id="bankBtnBOI" onclick="switchBankAccount('BOI')">🏛️ BOI </button>
+    <a href="#/SBI/Income" class="bank-btn active sbi" id="bankBtnSBI" onclick="return handleNavLinkClick(event, () => switchBankAccount('SBI'))">🏦 SBI </a>
+    <a href="#/BOI/Income" class="bank-btn boi" id="bankBtnBOI" onclick="return handleNavLinkClick(event, () => switchBankAccount('BOI'))">🏛️ BOI </a>
   </div>
 
   <div class="balance-grid" id="balanceGrid">
@@ -1049,19 +1051,19 @@
 
   <!-- SEPARATE SECTION NAVIGATION BAR -->
   <div class="section-nav-bar">
-    <button type="button" class="sec-nav-btn active" id="navBtnEntry" onclick="switchMainSection('Entry', true)">➕ Entry</button>
-    <button type="button" class="sec-nav-btn" id="navBtnInsights" onclick="switchMainSection('Insights', true)">📊 Insights</button>
-    <button type="button" class="sec-nav-btn" id="navBtnHistory" onclick="switchMainSection('History', true)">📜 History</button>
+    <a href="#/SBI/Income" class="sec-nav-btn active" id="navBtnEntry" onclick="return handleNavLinkClick(event, () => switchMainSection('Entry', true))">➕ Entry</a>
+    <a href="#/SBI/Insights" class="sec-nav-btn" id="navBtnInsights" onclick="return handleNavLinkClick(event, () => switchMainSection('Insights', true))">📊 Insights</a>
+    <a href="#/SBI/History" class="sec-nav-btn" id="navBtnHistory" onclick="return handleNavLinkClick(event, () => switchMainSection('History', true))">📜 History</a>
   </div>
 
   <!-- SECTION 1: ENTRY & LOANS -->
   <div id="entrySection" class="section-view-anim">
     <div class="card">
       <div class="type-toggle" id="typeToggleRow">
-        <button type="button" class="type-btn active inc" id="btnInc" onclick="switchTabWithLoader('Income')">💰 + Income</button>
-        <button type="button" class="type-btn exp" id="btnExp" onclick="switchTabWithLoader('Expense')">💸 - Expense</button>
-        <button type="button" class="type-btn trn" id="btnTrn" onclick="switchTabWithLoader('Transfer')">⇄ Transfer</button>
-        <button type="button" class="type-btn lon" id="btnLon" onclick="switchTabWithLoader('Loan')">🤝 Loan</button>
+        <a href="#/SBI/Income" class="type-btn active inc" id="btnInc" onclick="return handleNavLinkClick(event, () => switchTabWithLoader('Income'))">💰 + Income</a>
+        <a href="#/SBI/Expense" class="type-btn exp" id="btnExp" onclick="return handleNavLinkClick(event, () => switchTabWithLoader('Expense'))">💸 - Expense</a>
+        <a href="#/SBI/Transfer" class="type-btn trn" id="btnTrn" onclick="return handleNavLinkClick(event, () => switchTabWithLoader('Transfer'))">⇄ Transfer</a>
+        <a href="#/SBI/Loan" class="type-btn lon" id="btnLon" onclick="return handleNavLinkClick(event, () => switchTabWithLoader('Loan'))">🤝 Loan</a>
       </div>
 
       <datalist id="sourceList"></datalist>
@@ -1469,7 +1471,7 @@
 
   // Global subtle haptic feedback on button taps
   document.addEventListener('click', function(e) {
-    const btn = e.target.closest('button, .btn-small, .print-btn');
+    const btn = e.target.closest('button, a.bank-btn, a.sec-nav-btn, a.type-btn, .btn-small, .print-btn');
     if (btn && !btn.disabled) {
       triggerHaptic(14);
     }
@@ -1933,8 +1935,87 @@
     openContactPickerModal(personName);
   }
 
+  const AUTH_STORAGE_KEY = "ashik_finance_auth";
+  const AUTH_ACTIVITY_KEY = "ashik_finance_last_activity";
+
+  function getSavedAuth() {
+    try {
+      const raw = localStorage.getItem(AUTH_STORAGE_KEY) || sessionStorage.getItem(AUTH_STORAGE_KEY);
+      if (!raw) return null;
+      const lastAct = Number(localStorage.getItem(AUTH_ACTIVITY_KEY) || "0");
+      if (lastAct > 0 && (Date.now() - lastAct) > AUTO_LOGOUT_MS) {
+        clearSavedAuth();
+        return null;
+      }
+      return JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setSavedAuth(authObj) {
+    const serialized = JSON.stringify(authObj);
+    localStorage.setItem(AUTH_STORAGE_KEY, serialized);
+    sessionStorage.setItem(AUTH_STORAGE_KEY, serialized);
+    localStorage.setItem(AUTH_ACTIVITY_KEY, String(Date.now()));
+  }
+
+  function clearSavedAuth() {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    sessionStorage.removeItem(AUTH_STORAGE_KEY);
+    localStorage.removeItem(AUTH_ACTIVITY_KEY);
+  }
+
+  function touchAuthActivity() {
+    if (localStorage.getItem(AUTH_STORAGE_KEY) || sessionStorage.getItem(AUTH_STORAGE_KEY)) {
+      localStorage.setItem(AUTH_ACTIVITY_KEY, String(Date.now()));
+    }
+  }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === AUTH_STORAGE_KEY && !e.newValue) {
+      logout(true);
+    }
+  });
+
+  function handleNavLinkClick(e, actionFn) {
+    // Allow middle-click (button 1), Ctrl/Cmd+click, Shift+click, or right-click to open in new tab natively
+    if (e.button === 1 || e.ctrlKey || e.metaKey || e.shiftKey) {
+      touchAuthActivity();
+      return true;
+    }
+    e.preventDefault();
+    if (typeof actionFn === 'function') actionFn();
+    return false;
+  }
+
+  function updateNavLinkHrefs() {
+    const subPath = currentSection === 'Entry' ? currentType : currentSection;
+    const sbiBtn = document.getElementById('bankBtnSBI');
+    const boiBtn = document.getElementById('bankBtnBOI');
+    if (sbiBtn) sbiBtn.href = `#/SBI/${subPath}`;
+    if (boiBtn) boiBtn.href = `#/BOI/${subPath}`;
+
+    const entryBtn = document.getElementById('navBtnEntry');
+    const insightsBtn = document.getElementById('navBtnInsights');
+    const historyBtn = document.getElementById('navBtnHistory');
+    if (entryBtn) entryBtn.href = `#/${currentAccount}/${currentType}`;
+    if (insightsBtn) insightsBtn.href = `#/${currentAccount}/Insights`;
+    if (historyBtn) historyBtn.href = `#/${currentAccount}/History`;
+
+    const incBtn = document.getElementById('btnInc');
+    const expBtn = document.getElementById('btnExp');
+    const trnBtn = document.getElementById('btnTrn');
+    const lonBtn = document.getElementById('btnLon');
+    if (incBtn) incBtn.href = `#/${currentAccount}/Income`;
+    if (expBtn) expBtn.href = `#/${currentAccount}/Expense`;
+    if (trnBtn) trnBtn.href = `#/${currentAccount}/Transfer`;
+    if (lonBtn) lonBtn.href = `#/${currentAccount}/Loan`;
+  }
+
   // HASH URL ROUTING & DYNAMIC TAB TITLE (#/SBI/Income, #/BOI/History, etc.)
   function syncRouteHash(replace = false) {
+    updateNavLinkHrefs();
     const loginScreen = document.getElementById('loginScreen');
     if (loginScreen && !loginScreen.classList.contains('hidden')) {
       document.title = "Ashik's Wallet - Login";
@@ -1978,7 +2059,7 @@
 
   function applyRouteFromHash() {
     if (isHandlingHashChange) return;
-    const isLoggedIn = !!sessionStorage.getItem("ashik_finance_auth");
+    const isLoggedIn = !!getSavedAuth();
     if (!isLoggedIn) return;
 
     const rawHash = window.location.hash.replace(/^#\/?/, "");
@@ -2030,8 +2111,9 @@
     if (autoLogoutTimer) {
       clearTimeout(autoLogoutTimer);
     }
-    const isLoggedIn = !!sessionStorage.getItem("ashik_finance_auth");
+    const isLoggedIn = !!getSavedAuth();
     if (isLoggedIn) {
+      touchAuthActivity();
       autoLogoutTimer = setTimeout(() => {
         logout(true);
       }, AUTO_LOGOUT_MS);
@@ -3139,9 +3221,8 @@
     populateExpenseMonthSelector();
     setDynamicGreeting();
     hideLoader();
-    const savedAuth = sessionStorage.getItem("ashik_finance_auth");
-    if (savedAuth) {
-      const authData = JSON.parse(savedAuth);
+    const authData = getSavedAuth();
+    if (authData) {
       checkReminderOnThisLoad = true;
       showDashboard(authData.photoUrl || DEFAULT_PHOTO, authData.displayName, null, true);
     } else {
@@ -3182,7 +3263,7 @@
       autoLogoutTimer = null;
     }
     setDynamicGreeting();
-    sessionStorage.removeItem("ashik_finance_auth");
+    clearSavedAuth();
     currentAccount = "SBI";
     currentSection = "Entry";
     currentType = "Income";
@@ -3236,10 +3317,10 @@
         currentType = "Income";
         checkReminderOnThisLoad = true;
         const finalPhoto = data.photoUrl || DEFAULT_PHOTO;
-        sessionStorage.setItem("ashik_finance_auth", JSON.stringify({
+        setSavedAuth({
           photoUrl: finalPhoto,
           displayName: data.displayName
-        }));
+        });
         showDashboard(finalPhoto, data.displayName, data, false);
         showToast("👋 Welcome back, " + (data.displayName || "Ashik") + "!", "success");
       } else {
