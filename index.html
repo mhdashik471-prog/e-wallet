@@ -937,8 +937,8 @@
   <div class="login-card">
     <img id="loginPhoto" class="profile-avatar" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik Profile">
     <div class="greeting-badge" id="greetingBadge">☀️ Good Morning</div>
-    <h2 class="login-title"><span class="emoji-normal"> </span><span class="login-title-text">Wallet</span></h2>
-    <p class="login-sub"> Personal Finance & Ledger</p>
+    <h2 class="login-title"><span class="emoji-normal">💼</span><span class="login-title-text">Ashik's Wallet</span></h2>
+    <p class="login-sub">🔐 Personal Finance & Ledger</p>
 
     <form id="loginForm">
       <div class="login-group">
@@ -958,10 +958,10 @@
         </div>
       </div>
       <div class="forgot-row">
-        <button type="button" class="forgot-link-btn" onclick="openForgotModal()"> Forgot Password?</button>
+        <button type="button" class="forgot-link-btn" onclick="openForgotModal()">❓ Forgot Password?</button>
       </div>
       <div class="login-error" id="loginError"></div>
-      <button type="submit" class="submit-btn" id="loginBtn">Log in</button>
+      <button type="submit" class="submit-btn" id="loginBtn">🔓 Unlock Wallet</button>
     </form>
   </div>
 </div>
@@ -1003,8 +1003,8 @@
   <div class="top-header">
     <div class="user-chip" onclick="openProfileSettings()" title="Open Profile & Settings">
       <img id="headerPhoto" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik">
-      <span id="headerName">💼 Wallet</span>
-      <span style="font-size:12px; opacity:0.65;"> </span>
+      <span id="headerName">💼 Ashik's Wallet</span>
+      <span style="font-size:12px; opacity:0.65;">⚙️</span>
     </div>
     <div class="header-actions">
       <button type="button" class="icon-pill-btn" id="privacyBtn" onclick="toggleBalancePrivacy()" title="Show/Hide Balances">🙈</button>
@@ -3213,7 +3213,7 @@
 
     errEl.innerText = "";
     btn.disabled = true;
-    showLoader(" Loging...");
+    showLoader("🔐 Unlocking...");
 
     fetch(SCRIPT_URL, {
       method: "POST",
@@ -3910,10 +3910,60 @@
       return `${arr.join(" + ")} = <strong>${formatINR(total)}</strong>`;
     };
 
+    const getChannelDeltas = (item, isBOI) => {
+      const amt = Number(item.amount) || 0;
+      const mode = String(item.mode || "");
+      let upiIn = 0, upiOut = 0, cashIn = 0, cashOut = 0;
+
+      if (item.type === 'Income') {
+        if (mode === 'Cash') cashIn = amt;
+        else upiIn = amt;
+      } else if (item.type === 'Expense') {
+        if (mode === 'Cash') cashOut = amt;
+        else upiOut = amt;
+      } else if (item.type === 'Transfer') {
+        if (isBOI) {
+          if (mode === 'SBI to BOI') upiIn = amt;
+          else if (mode === 'BOI to SBI') upiOut = amt;
+        } else {
+          if (mode === 'BOI to SBI') upiIn = amt;
+          else if (mode === 'SBI to BOI') upiOut = amt;
+          else if (mode === 'UPI to Cash') { upiOut = amt; cashIn = amt; }
+          else if (mode === 'Cash to UPI') { cashOut = amt; upiIn = amt; }
+        }
+      } else if (item.type === 'Loan') {
+        if (mode === 'BOI to SBI Self Loan') {
+          if (isBOI) upiOut = amt;
+          else upiIn = amt;
+        } else if (mode === 'SBI to BOI Self Loan') {
+          if (isBOI) upiIn = amt;
+          else upiOut = amt;
+        } else {
+          const isCash = mode.includes('(Cash)');
+          const isIn = mode.startsWith('Took Loan') || mode.startsWith('Loan Returned');
+          const isOut = mode.startsWith('Gave Loan') || mode.startsWith('Repaid Loan');
+          if (isIn) {
+            if (isCash) cashIn = amt;
+            else upiIn = amt;
+          } else if (isOut) {
+            if (isCash) cashOut = amt;
+            else upiOut = amt;
+          }
+        }
+      }
+      return { upiIn, upiOut, cashIn, cashOut };
+    };
+
+    const isCashTransaction = (item) => {
+      const mode = String(item.mode || "");
+      return mode === 'Cash' || mode.includes('(Cash)');
+    };
+
     let filterInfoText = "";
     if (fType !== 'ALL') filterInfoText += ` • Type: <strong>${fType}</strong>`;
     if (searchQuery) filterInfoText += ` • Search: <strong>"${searchQuery}"</strong>`;
 
+    const isBOI = (currentAccount === 'BOI');
     let summarySectionHtml = "";
 
     if (!isKeywordOrTypeFiltered) {
@@ -3924,39 +3974,21 @@
         return (a.rowNumber || 0) - (b.rowNumber || 0);
       });
 
-      let runningBal = 0;
+      let runningUpi = 0;
+      let runningCash = 0;
       const dailyMap = {};
-      const isBOI = (currentAccount === 'BOI');
 
       allChrono.forEach(item => {
         const isoDate = normalizeDateToISO(item.date);
         const dParts = getFormattedDateParts(item.date);
-        const amt = Number(item.amount) || 0;
-        let inAmt = 0;
-        let outAmt = 0;
-
-        if (item.type === 'Income') {
-          inAmt = amt;
-        } else if (item.type === 'Expense') {
-          outAmt = amt;
-        } else if (item.type === 'Transfer') {
-          if (isBOI) {
-            if (item.mode === 'SBI to BOI') inAmt = amt;
-            if (item.mode === 'BOI to SBI') outAmt = amt;
-          } else {
-            if (item.mode === 'BOI to SBI') inAmt = amt;
-            if (item.mode === 'SBI to BOI') outAmt = amt;
-          }
-        } else if (item.type === 'Loan') {
-          if (item.mode.startsWith('Took Loan') || item.mode.startsWith('Loan Returned')) inAmt = amt;
-          if (item.mode.startsWith('Gave Loan') || item.mode.startsWith('Repaid Loan')) outAmt = amt;
-        }
+        const { upiIn, upiOut, cashIn, cashOut } = getChannelDeltas(item, isBOI);
 
         const inRange = (!fromDate || isoDate >= fromDate) && (!toDate || isoDate <= toDate);
 
         if (!inRange) {
           if (!fromDate || isoDate < fromDate) {
-            runningBal += (inAmt - outAmt);
+            runningUpi += (upiIn - upiOut);
+            runningCash += (cashIn - cashOut);
           }
         } else {
           if (!dailyMap[isoDate]) {
@@ -3964,93 +3996,186 @@
               isoDate: isoDate,
               dmy: dParts.dmy,
               week: dParts.week,
-              opening: runningBal,
-              inList: [],
-              outList: [],
-              closing: runningBal
+              upiOpen: runningUpi,
+              upiInList: [],
+              upiOutList: [],
+              upiClose: runningUpi,
+              cashOpen: runningCash,
+              cashInList: [],
+              cashOutList: [],
+              cashClose: runningCash
             };
           }
-          if (inAmt > 0) {
-            dailyMap[isoDate].inList.push(inAmt);
-            runningBal += inAmt;
+          if (upiIn > 0) {
+            dailyMap[isoDate].upiInList.push(upiIn);
+            runningUpi += upiIn;
           }
-          if (outAmt > 0) {
-            dailyMap[isoDate].outList.push(outAmt);
-            runningBal -= outAmt;
+          if (upiOut > 0) {
+            dailyMap[isoDate].upiOutList.push(upiOut);
+            runningUpi -= upiOut;
           }
-          dailyMap[isoDate].closing = runningBal;
+          if (cashIn > 0) {
+            dailyMap[isoDate].cashInList.push(cashIn);
+            runningCash += cashIn;
+          }
+          if (cashOut > 0) {
+            dailyMap[isoDate].cashOutList.push(cashOut);
+            runningCash -= cashOut;
+          }
+          dailyMap[isoDate].upiClose = runningUpi;
+          dailyMap[isoDate].cashClose = runningCash;
         }
       });
 
       const dayRows = Object.values(dailyMap).sort((a, b) => a.isoDate.localeCompare(b.isoDate));
 
-      let grandIn = 0;
-      let grandOut = 0;
-      const periodOpening = dayRows.length > 0 ? dayRows[0].opening : runningBal;
-      const periodClosing = dayRows.length > 0 ? dayRows[dayRows.length - 1].closing : runningBal;
+      let grandUpiIn = 0, grandUpiOut = 0, grandCashIn = 0, grandCashOut = 0;
+      const periodUpiOpen = dayRows.length > 0 ? dayRows[0].upiOpen : runningUpi;
+      const periodUpiClose = dayRows.length > 0 ? dayRows[dayRows.length - 1].upiClose : runningUpi;
+      const periodCashOpen = dayRows.length > 0 ? dayRows[0].cashOpen : runningCash;
+      const periodCashClose = dayRows.length > 0 ? dayRows[dayRows.length - 1].cashClose : runningCash;
 
-      const dayRowsHtml = dayRows.map(d => {
-        const dIn = sumArr(d.inList);
-        const dOut = sumArr(d.outList);
-        grandIn += dIn;
-        grandOut += dOut;
-        return `
-          <tr>
-            <td>
-              <span class="p-date-main">${d.dmy}</span>
-              ${d.week ? `<span class="p-date-week">${d.week}</span>` : ''}
-            </td>
-            <td class="p-num">${formatINR(d.opening)}</td>
-            <td><div class="p-breakdown">${fmtExpression(d.inList)}</div></td>
-            <td><div class="p-breakdown">${fmtExpression(d.outList)}</div></td>
-            <td class="p-num">${formatINR(d.closing)}</td>
-          </tr>
-        `;
-      }).join('');
-
-      summarySectionHtml = `
-        <div class="p-sec-title">Day-wise ${currentAccount} Account Summary (Oldest to Newest)</div>
-        <table class="p-table">
-          <thead>
+      if (isBOI) {
+        const dayRowsHtml = dayRows.map(d => {
+          const dUpiIn = sumArr(d.upiInList);
+          const dUpiOut = sumArr(d.upiOutList);
+          grandUpiIn += dUpiIn;
+          grandUpiOut += dUpiOut;
+          return `
             <tr>
-              <th>Date</th>
-              <th class="p-num">Opening Balance</th>
-              <th>Total Inflow</th>
-              <th>Total Outflow</th>
-              <th class="p-num">Closing Balance</th>
+              <td>
+                <span class="p-date-main">${d.dmy}</span>
+                ${d.week ? `<span class="p-date-week">${d.week}</span>` : ''}
+              </td>
+              <td class="p-num">${formatINR(d.upiOpen)}</td>
+              <td><div class="p-breakdown">${fmtExpression(d.upiInList)}</div></td>
+              <td><div class="p-breakdown">${fmtExpression(d.upiOutList)}</div></td>
+              <td class="p-num">${formatINR(d.upiClose)}</td>
             </tr>
-          </thead>
-          <tbody>
-            ${dayRowsHtml || '<tr><td colspan="5" style="text-align:center;">No transactions in selected date range.</td></tr>'}
-            ${dayRows.length > 0 ? `
-              <tr class="p-total-row">
-                <td>GRAND TOTAL (${dayRows.length} ${dayRows.length === 1 ? 'Day' : 'Days'})</td>
-                <td class="p-num">${formatINR(periodOpening)}</td>
-                <td class="p-num" style="color:#15803d;">${formatINR(grandIn)}</td>
-                <td class="p-num" style="color:#b91c1c;">${formatINR(grandOut)}</td>
-                <td class="p-num">${formatINR(periodClosing)}</td>
+          `;
+        }).join('');
+
+        summarySectionHtml = `
+          <div class="p-sec-title">Day-wise BOI UPI Summary (Oldest to Newest)</div>
+          <table class="p-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th class="p-num">UPI Opening</th>
+                <th>UPI Inflow</th>
+                <th>UPI Outflow</th>
+                <th class="p-num">UPI Closing</th>
               </tr>
-            ` : ''}
-          </tbody>
-        </table>
-      `;
+            </thead>
+            <tbody>
+              ${dayRowsHtml || '<tr><td colspan="5" style="text-align:center;">No transactions in selected date range.</td></tr>'}
+              ${dayRows.length > 0 ? `
+                <tr class="p-total-row">
+                  <td>GRAND TOTAL (${dayRows.length} ${dayRows.length === 1 ? 'Day' : 'Days'})</td>
+                  <td class="p-num">${formatINR(periodUpiOpen)}</td>
+                  <td class="p-num" style="color:#15803d;">${formatINR(grandUpiIn)}</td>
+                  <td class="p-num" style="color:#b91c1c;">${formatINR(grandUpiOut)}</td>
+                  <td class="p-num">${formatINR(periodUpiClose)}</td>
+                </tr>
+              ` : ''}
+            </tbody>
+          </table>
+        `;
+      } else {
+        const dayRowsHtml = dayRows.map(d => {
+          const dUpiIn = sumArr(d.upiInList);
+          const dUpiOut = sumArr(d.upiOutList);
+          const dCashIn = sumArr(d.cashInList);
+          const dCashOut = sumArr(d.cashOutList);
+          grandUpiIn += dUpiIn;
+          grandUpiOut += dUpiOut;
+          grandCashIn += dCashIn;
+          grandCashOut += dCashOut;
+
+          const upiCellHtml = `
+            <div class="p-breakdown">
+              <div><strong>Open:</strong> ${formatINR(d.upiOpen)}</div>
+              <div style="color:#15803d;"><strong>+ In:</strong> ${fmtExpression(d.upiInList)}</div>
+              <div style="color:#b91c1c;"><strong>- Out:</strong> ${fmtExpression(d.upiOutList)}</div>
+              <div style="border-top:1px dashed #94a3b8; margin-top:2px; padding-top:2px;"><strong>Close:</strong> ${formatINR(d.upiClose)}</div>
+            </div>
+          `;
+          const cashCellHtml = `
+            <div class="p-breakdown">
+              <div><strong>Open:</strong> ${formatINR(d.cashOpen)}</div>
+              <div style="color:#15803d;"><strong>+ In:</strong> ${fmtExpression(d.cashInList)}</div>
+              <div style="color:#b91c1c;"><strong>- Out:</strong> ${fmtExpression(d.cashOutList)}</div>
+              <div style="border-top:1px dashed #94a3b8; margin-top:2px; padding-top:2px;"><strong>Close:</strong> ${formatINR(d.cashClose)}</div>
+            </div>
+          `;
+
+          return `
+            <tr>
+              <td>
+                <span class="p-date-main">${d.dmy}</span>
+                ${d.week ? `<span class="p-date-week">${d.week}</span>` : ''}
+              </td>
+              <td>${upiCellHtml}</td>
+              <td>${cashCellHtml}</td>
+            </tr>
+          `;
+        }).join('');
+
+        summarySectionHtml = `
+          <div class="p-sec-title">Day-wise ${currentAccount} Account Summary — UPI & Cash Separate (Oldest to Newest)</div>
+          <table class="p-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">Date</th>
+                <th style="width:41%;">📲 UPI Only</th>
+                <th style="width:41%;">💵 Cash Only</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${dayRowsHtml || '<tr><td colspan="3" style="text-align:center;">No transactions in selected date range.</td></tr>'}
+              ${dayRows.length > 0 ? `
+                <tr class="p-total-row">
+                  <td>GRAND TOTAL (${dayRows.length} ${dayRows.length === 1 ? 'Day' : 'Days'})</td>
+                  <td>
+                    <div class="p-breakdown">
+                      <div>Open: ${formatINR(periodUpiOpen)}</div>
+                      <div style="color:#15803d;">Total In: ${formatINR(grandUpiIn)}</div>
+                      <div style="color:#b91c1c;">Total Out: ${formatINR(grandUpiOut)}</div>
+                      <div>Close: ${formatINR(periodUpiClose)}</div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="p-breakdown">
+                      <div>Open: ${formatINR(periodCashOpen)}</div>
+                      <div style="color:#15803d;">Total In: ${formatINR(grandCashIn)}</div>
+                      <div style="color:#b91c1c;">Total Out: ${formatINR(grandCashOut)}</div>
+                      <div>Close: ${formatINR(periodCashClose)}</div>
+                    </div>
+                  </td>
+                </tr>
+              ` : ''}
+            </tbody>
+          </table>
+        `;
+      }
     } else {
-      const filteredAmounts = chronoFiltered.map(tx => Number(tx.amount) || 0);
+      const upiAmounts = chronoFiltered.filter(tx => !isCashTransaction(tx)).map(tx => Number(tx.amount) || 0);
+      const cashAmounts = chronoFiltered.filter(tx => isCashTransaction(tx)).map(tx => Number(tx.amount) || 0);
       summarySectionHtml = `
         <div class="p-sec-title">Filtered Summary (${currentAccount})</div>
         <table class="p-table">
           <thead>
             <tr>
               <th>Filter Criteria</th>
-              <th>Matching Entries</th>
-              <th>Total Breakdown</th>
+              <th>📲 UPI Total Breakdown</th>
+              <th>💵 Cash Total Breakdown</th>
             </tr>
           </thead>
           <tbody>
             <tr class="p-total-row">
-              <td>${fType !== 'ALL' ? fType : 'All'} ${searchQuery ? `• "${searchQuery}"` : ''}</td>
-              <td>${chronoFiltered.length}</td>
-              <td><div class="p-breakdown">${fmtExpression(filteredAmounts)}</div></td>
+              <td>${fType !== 'ALL' ? fType : 'All'} ${searchQuery ? `• "${searchQuery}"` : ''} (${chronoFiltered.length} entries)</td>
+              <td><div class="p-breakdown">${fmtExpression(upiAmounts)}</div></td>
+              <td><div class="p-breakdown">${fmtExpression(cashAmounts)}</div></td>
             </tr>
           </tbody>
         </table>
@@ -4059,6 +4184,23 @@
 
     const txRowsHtml = chronoFiltered.map(tx => {
       const dParts = getFormattedDateParts(tx.date);
+      const amt = Number(tx.amount) || 0;
+      const modeStr = String(tx.mode || "");
+      let upiCell = "-";
+      let cashCell = "-";
+
+      if (modeStr === 'UPI to Cash') {
+        upiCell = `-${formatINR(amt)}`;
+        cashCell = `+${formatINR(amt)}`;
+      } else if (modeStr === 'Cash to UPI') {
+        cashCell = `-${formatINR(amt)}`;
+        upiCell = `+${formatINR(amt)}`;
+      } else if (isCashTransaction(tx)) {
+        cashCell = formatINR(amt);
+      } else {
+        upiCell = formatINR(amt);
+      }
+
       return `
         <tr>
           <td>
@@ -4069,7 +4211,8 @@
           <td>${tx.source}</td>
           <td>${tx.mode}</td>
           <td>${tx.notes || "-"}</td>
-          <td class="p-num">${formatINR(tx.amount)}</td>
+          <td class="p-num">${upiCell}</td>
+          <td class="p-num">${cashCell}</td>
         </tr>
       `;
     }).join('');
@@ -4082,7 +4225,7 @@
 
       ${summarySectionHtml}
 
-      <div class="p-sec-title">Detailed Transactions (${chronoFiltered.length})</div>
+      <div class="p-sec-title">Detailed Transactions — UPI & Cash Separate (${chronoFiltered.length})</div>
       <table class="p-table">
         <thead>
           <tr>
@@ -4091,11 +4234,12 @@
             <th>Source / Person</th>
             <th>Mode / Action</th>
             <th>Notes</th>
-            <th class="p-num">Amount</th>
+            <th class="p-num">📲 UPI (₹)</th>
+            <th class="p-num">💵 Cash (₹)</th>
           </tr>
         </thead>
         <tbody>
-          ${txRowsHtml || '<tr><td colspan="6" style="text-align:center;">No matching transactions found.</td></tr>'}
+          ${txRowsHtml || '<tr><td colspan="7" style="text-align:center;">No matching transactions found.</td></tr>'}
         </tbody>
       </table>
     `;
