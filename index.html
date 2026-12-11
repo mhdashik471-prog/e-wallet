@@ -2057,23 +2057,19 @@
     }
   }
 
-  function applyRouteFromHash() {
-    if (isHandlingHashChange) return;
-    const isLoggedIn = !!getSavedAuth();
-    if (!isLoggedIn) return;
-
-    const rawHash = window.location.hash.replace(/^#\/?/, "");
-    if (!rawHash || rawHash.toLowerCase() === "login") return;
+  function parseRouteFromHashString(hashStr) {
+    const rawHash = String(hashStr || "").replace(/^#\/?/, "").trim();
+    if (!rawHash || rawHash.toLowerCase() === "login") return null;
 
     const parts = rawHash.split("/").filter(Boolean);
-    if (parts.length === 0) return;
+    if (parts.length === 0) return null;
 
     const accCandidate = parts[0].toUpperCase();
     const targetAccount = (accCandidate === "BOI") ? "BOI" : "SBI";
     const subCandidate = parts[1] ? parts[1].toLowerCase() : "income";
 
     let targetSection = "Entry";
-    let targetType = currentType;
+    let targetType = "Income";
 
     if (subCandidate === "insights") {
       targetSection = "Insights";
@@ -2093,6 +2089,18 @@
       targetType = "Loan";
     }
 
+    return { targetAccount, targetSection, targetType };
+  }
+
+  function applyRouteFromHash() {
+    if (isHandlingHashChange) return;
+    const isLoggedIn = !!getSavedAuth();
+    if (!isLoggedIn) return;
+
+    const parsed = parseRouteFromHashString(window.location.hash);
+    if (!parsed) return;
+
+    const { targetAccount, targetSection, targetType } = parsed;
     const accountChanged = (targetAccount !== currentAccount);
     currentAccount = targetAccount;
     currentSection = targetSection;
@@ -3242,8 +3250,12 @@
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('appDashboard').classList.remove('hidden');
 
-    if (restoreFromHash && window.location.hash && window.location.hash !== "#/login") {
-      applyRouteFromHash();
+    const initialRoute = parseRouteFromHashString(window.location.hash);
+    if (initialRoute) {
+      currentAccount = initialRoute.targetAccount;
+      currentSection = initialRoute.targetSection;
+      currentType = initialRoute.targetType;
+      applyAccountModeUI(true);
     } else {
       switchMainSection('Entry', false, true);
       syncRouteHash(true);
