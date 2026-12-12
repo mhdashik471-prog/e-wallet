@@ -960,10 +960,10 @@
         </div>
       </div>
       <div class="forgot-row">
-        <button type="button" class="forgot-link-btn" onclick="openForgotModal()">❓ Forgot Password?</button>
+        <button type="button" class="forgot-link-btn" onclick="openForgotModal()"> Forgot Password?</button>
       </div>
       <div class="login-error" id="loginError"></div>
-      <button type="submit" class="submit-btn" id="loginBtn">🔓 Unlock Wallet</button>
+      <button type="submit" class="submit-btn" id="loginBtn">Login</button>
     </form>
   </div>
 </div>
@@ -1006,7 +1006,7 @@
     <div class="user-chip" onclick="openProfileSettings()" title="Open Profile & Settings">
       <img id="headerPhoto" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik">
       <span id="headerName">💼 Ashik's Wallet</span>
-      <span style="font-size:12px; opacity:0.65;">⚙️</span>
+      <span style="font-size:12px; opacity:0.65;"> </span>
     </div>
     <div class="header-actions">
       <button type="button" class="icon-pill-btn" id="privacyBtn" onclick="toggleBalancePrivacy()" title="Show/Hide Balances">🙈</button>
@@ -1851,7 +1851,7 @@
     const name = document.getElementById('cpNewName').value.trim();
     const phone = document.getElementById('cpNewPhone').value.trim();
     if (!name) {
-      showToast("⚠️ Enter person name first", "error");
+      showToast("⚠️ Enter person name ", "Error");
       return;
     }
     applySelectedContact(name, phone);
@@ -1911,7 +1911,7 @@
   function launchWhatsAppWithPhone(personName, amount, remDate, rawPhone) {
     const waPhone = formatWhatsAppNumber(rawPhone);
     if (!waPhone) {
-      showToast("⚠️ Invalid WhatsApp number", "error");
+      showToast("⚠️ Invalid WhatsApp number", "Error");
       return;
     }
     const noteText = getLatestLoanNoteForPerson(personName);
