@@ -922,6 +922,170 @@
     .spend-pills-row { grid-template-columns: 1fr; }
     .sec-nav-btn { font-size: 12px; padding: 10px 4px; }
   }
+
+  
+  .ai-toggle-btn {
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+    color: #ffffff;
+    border: none;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    letter-spacing: 0.3px;
+  }
+  .ai-toggle-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+  .ai-toggle-btn.active {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.35);
+  }
+  body:not(.ai-features-visible) .ai-only-feature {
+    display: none !important;
+  }
+
+  /* AI FEATURES STYLING (English UI) */
+  .ai-panel {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(124, 58, 237, 0.08) 100%);
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .ai-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #1d4ed8;
+    background: #dbeafe;
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.2px;
+  }
+  .ai-status-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+  }
+  .ai-status-pill.live {
+    background: #dcfce7;
+    color: #15803d;
+  }
+  .ai-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .ai-input-row input {
+    flex: 1;
+    min-width: 180px;
+  }
+  .ai-btn {
+    padding: 9px 13px;
+    border: none;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+    color: #fff;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: 0.15s;
+  }
+  .ai-btn:hover { transform: translateY(-1px); opacity: 0.95; }
+  .ai-btn.mic-btn {
+    background: #0f172a;
+  }
+  .ai-btn.mic-btn.listening {
+    background: #dc2626;
+    animation: avatarGlow 1.1s ease-in-out infinite;
+  }
+  .ai-lang-select {
+    width: auto !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    font-weight: 700;
+  }
+  .ai-warning-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    line-height: 1.45;
+  }
+  .ai-alert-item {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-left: 4px solid #ea580c;
+    color: #9a3412;
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  .ai-tip-item {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid #16a34a;
+    color: #166534;
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  .ai-answer-box {
+    margin-top: 10px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #0f172a;
+    white-space: pre-wrap;
+  }
+  body.dark-theme .ai-panel {
+    background: rgba(30, 41, 59, 0.72);
+    border-color: rgba(96, 165, 250, 0.35);
+  }
+  body.dark-theme .ai-answer-box {
+    background: rgba(15, 23, 42, 0.92);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: #f8fafc;
+  }
+  body.dark-theme .ai-warning-box {
+    background: rgba(127, 29, 29, 0.35);
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fecaca;
+  }
+
 </style>
 </head>
 <body>
@@ -960,10 +1124,10 @@
         </div>
       </div>
       <div class="forgot-row">
-        <button type="button" class="forgot-link-btn" onclick="openForgotModal()"> Forgot Password?</button>
+        <button type="button" class="forgot-link-btn" onclick="openForgotModal()">❓ Forgot Password?</button>
       </div>
       <div class="login-error" id="loginError"></div>
-      <button type="submit" class="submit-btn" id="loginBtn">Login</button>
+      <button type="submit" class="submit-btn" id="loginBtn">🔓 Unlock Wallet</button>
     </form>
   </div>
 </div>
@@ -1006,9 +1170,10 @@
     <div class="user-chip" onclick="openProfileSettings()" title="Open Profile & Settings">
       <img id="headerPhoto" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik">
       <span id="headerName">💼 Ashik's Wallet</span>
-      <span style="font-size:12px; opacity:0.65;"> </span>
+      <span style="font-size:12px; opacity:0.65;">⚙️</span>
     </div>
     <div class="header-actions">
+      <button type="button" class="ai-toggle-btn" id="aiToggleBtn" onclick="toggleAIFeatures()" title="Show/Hide AI Features">✨ AI</button>
       <button type="button" class="icon-pill-btn" id="privacyBtn" onclick="toggleBalancePrivacy()" title="Show/Hide Balances">🙈</button>
       <button type="button" class="notif-bell-btn" id="notifBellBtn" onclick="openNotifCenter()" title="Notification Center">
         🔔
@@ -1077,6 +1242,9 @@
         <option value="Cash Deposit">
       </datalist>
 
+      <!-- MISMATCH WARNING BANNER -->
+      <div class="ai-warning-box hidden ai-only-feature" id="mismatchWarningBox"></div>
+
       <form id="txForm">
         <div id="entriesContainer"></div>
 
@@ -1085,6 +1253,22 @@
           <button type="submit" class="submit-btn" id="saveBtn">💾 Save Transaction</button>
         </div>
       </form>
+
+      <!-- AI VOICE ENTRY BAR (At bottom below Save, Speak only, hidden unless AI button clicked) -->
+      <div class="ai-panel ai-only-feature" id="aiEntryPanel" style="margin-top: 14px; margin-bottom: 0;">
+        <div class="ai-panel-header">
+          <span class="ai-badge">🎤 Voice Entry</span>
+          <span class="ai-status-pill" id="aiModePill">Local Smart Mode</span>
+        </div>
+        <div class="ai-input-row">
+          <select id="voiceLangSelect" class="ai-lang-select" title="Voice Language">
+            <option value="ml-IN">മലയാളം</option>
+            <option value="en-IN">English</option>
+          </select>
+          <button type="button" class="ai-btn mic-btn" id="voiceMicBtn" onclick="startVoiceEntry()" style="flex:1; justify-content:center;" title="Speak your transaction">🎤 Speak</button>
+        </div>
+        <div id="aiVoiceTranscript" class="hidden" style="margin-top:8px; font-size:12px; color:#475569; font-weight:600;"></div>
+      </div>
     </div>
 
     <div class="card hidden" id="loanCard">
@@ -1187,6 +1371,19 @@
         </div>
       </div>
     </div>
+
+    <!-- AI SMART INSIGHTS & SPENDING ALERTS (At bottom of Insights, hidden unless AI button clicked) -->
+    <div class="card ai-only-feature" id="aiInsightsCard">
+      <div class="section-title">
+        <span>🤖 Smart Insights & Spending Alerts</span>
+        <button type="button" class="ai-btn" onclick="generateSmartInsights()">✨ Analyze Now</button>
+      </div>
+      <div id="aiInsightsSummary" style="font-size:13px; color:#334155; line-height:1.5; margin-bottom:8px;">
+        Click <strong>Analyze Now</strong> to view spending summary and alerts.
+      </div>
+      <div id="aiInsightsAlerts"></div>
+      <div id="aiInsightsTips"></div>
+    </div>
   </div>
 
   <!-- SECTION 3: TRANSACTION HISTORY -->
@@ -1200,6 +1397,18 @@
           <button type="button" class="btn-small" onclick="resetFilter()">🔄 All</button>
           <button type="button" class="btn-small" onclick="loadData(true)">⚡ Refresh</button>
         </div>
+      </div>
+
+      <!-- AI SMART Q&A ON HISTORY (Top of History, no examples, hidden unless AI button clicked) -->
+      <div class="ai-panel ai-only-feature" id="aiQAPanel">
+        <div class="ai-panel-header">
+          <span class="ai-badge">💬 Smart Q&A on History</span>
+        </div>
+        <div class="ai-input-row">
+          <input type="text" id="aiQAInput" placeholder="Ask" onkeydown="if(event.key==='Enter'){event.preventDefault();askSmartQA();}">
+          <button type="button" class="ai-btn" onclick="askSmartQA()">Ask</button>
+        </div>
+        <div class="ai-answer-box hidden" id="aiQAAnswer"></div>
       </div>
 
       <div class="search-box">
@@ -1851,7 +2060,7 @@
     const name = document.getElementById('cpNewName').value.trim();
     const phone = document.getElementById('cpNewPhone').value.trim();
     if (!name) {
-      showToast("⚠️ Enter person name ", "Error");
+      showToast("⚠️ Enter person name first", "error");
       return;
     }
     applySelectedContact(name, phone);
@@ -1911,7 +2120,7 @@
   function launchWhatsAppWithPhone(personName, amount, remDate, rawPhone) {
     const waPhone = formatWhatsAppNumber(rawPhone);
     if (!waPhone) {
-      showToast("⚠️ Invalid WhatsApp number", "Error");
+      showToast("⚠️ Invalid WhatsApp number", "error");
       return;
     }
     const noteText = getLatestLoanNoteForPerson(personName);
@@ -3216,6 +3425,18 @@
     renderYearlyGrowthChart();
     applyFilter();
 
+    const aiPill = document.getElementById('aiModePill');
+    if (aiPill) {
+      if (data.aiEnabled) {
+        aiPill.innerText = "Gemini AI Connected";
+        aiPill.classList.add('live');
+      } else {
+        aiPill.innerText = "Local Smart Mode";
+        aiPill.classList.remove('live');
+      }
+    }
+    checkOverspendingSpikeAlert();
+
     if (checkReminderOnThisLoad) {
       checkReminderOnThisLoad = false;
       checkAndShowLoanReminders();
@@ -3306,7 +3527,7 @@
 
     errEl.innerText = "";
     btn.disabled = true;
-    showLoader("Loging..");
+    showLoader("🔐 Unlocking...");
 
     fetch(SCRIPT_URL, {
       method: "POST",
@@ -4644,6 +4865,488 @@
       updateRowControls();
     });
   });
+
+  
+  // =========================================================================
+  // 6 SMART / AI FEATURES (Works with Gemini API + Local Smart Fallback)
+  // =========================================================================
+  function toggleAIFeatures() {
+    const isVisible = document.body.classList.toggle('ai-features-visible');
+    const btn = document.getElementById('aiToggleBtn');
+    if (btn) btn.classList.toggle('active', isVisible);
+  }
+
+  let isVoiceListening = false;
+  let lastSpikeAlertKey = "";
+
+  function checkOverspendingSpikeAlert() {
+    const todayISO = getDateOffsetISO(0);
+    let todayExp = 0;
+    const dayTotals = {};
+    allTransactions.forEach(t => {
+      if (t.type !== 'Expense') return;
+      const iso = normalizeDateToISO(t.date);
+      const amt = Number(t.amount) || 0;
+      if (iso === todayISO) todayExp += amt;
+      else if (iso) dayTotals[iso] = (dayTotals[iso] || 0) + amt;
+    });
+    const prevDays = Object.values(dayTotals);
+    if (prevDays.length < 3 || todayExp <= 0) return;
+    const avgDaily = prevDays.reduce((a, b) => a + b, 0) / prevDays.length;
+    if (todayExp > avgDaily * 2 && todayExp >= 500) {
+      const alertKey = `${currentAccount}_${todayISO}_${Math.round(todayExp)}`;
+      if (lastSpikeAlertKey !== alertKey) {
+        lastSpikeAlertKey = alertKey;
+        addNotificationToCenter(
+          `⚠️ Spending Spike Alert (${currentAccount}): Today's expense (${formatINR(todayExp)}) is more than 2x your daily average (${formatINR(avgDaily)}).`,
+          "error"
+        );
+      }
+    }
+  }
+
+  function startVoiceEntry() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = document.getElementById('voiceMicBtn');
+    const langSel = document.getElementById('voiceLangSelect');
+    const transEl = document.getElementById('aiVoiceTranscript');
+
+    if (!SpeechRec) {
+      showToast("⚠️ Voice input is not supported in this browser.", "error");
+      return;
+    }
+    if (isVoiceListening) return;
+
+    const rec = new SpeechRec();
+    rec.lang = langSel ? langSel.value : 'ml-IN';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    isVoiceListening = true;
+    if (btn) { btn.classList.add('listening'); btn.innerText = "🛑 Listening..."; }
+
+    rec.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      if (transEl) {
+        transEl.innerText = `Heard: "${transcript}"`;
+        transEl.classList.remove('hidden');
+      }
+      parseNaturalLanguageEntry(transcript);
+    };
+    rec.onerror = () => {
+      showToast("⚠️ Could not capture voice. Please try again.", "error");
+    };
+    rec.onend = () => {
+      isVoiceListening = false;
+      if (btn) { btn.classList.remove('listening'); btn.innerText = "🎤 Speak"; }
+    };
+    rec.start();
+  }
+
+  function localParseNaturalLanguageEntry(rawText) {
+    const t = String(rawText || "").trim();
+    const low = t.toLowerCase();
+
+    // Extract amount (last/main number or first valid positive number)
+    const amtMatches = t.replace(/,/g, '').match(/(\d+(\.\d{1,2})?)/g);
+    const amount = amtMatches ? parseFloat(amtMatches[0]) : 0;
+
+    // Date detection
+    let date = getTodayISO();
+    if (/(yesterday|innale|ഇന്നലെ)/i.test(low)) date = getDateOffsetISO(-1);
+
+    // Cash vs UPI (Default ALWAYS UPI unless Cash is explicitly stated)
+    const isCash = /(cash|കൈയ്യിൽ|ക്യാഷ്|പണം)/i.test(low);
+    const isBOI = (currentAccount === 'BOI');
+    const mode = isBOI ? 'UPI' : (isCash ? 'Cash' : 'UPI');
+
+    // Type detection
+    const isIncome = /(salary|income|received|credited|got|varumanam|kitti|ശമ്പളം|വരുമാനം|ലഭിച്ചു|കിട്ടി)/i.test(low);
+    const isLoan = /(loan|kadham|kadam|borrow|lent|returned|repaid|കടം|ലോൺ|തിരികെ)/i.test(low);
+    const isTransfer = /(transfer|atm|withdraw|deposit|exchange|ട്രാൻസ്ഫർ)/i.test(low);
+
+    let type = "Expense";
+    if (isIncome) type = "Income";
+    else if (isLoan) type = "Loan";
+    else if (isTransfer) type = "Transfer";
+
+    let source = "";
+    let notes = "";
+    let finalMode = mode;
+
+    // Rule 1: Income (e.g. "5000 രൂപ സാലറി ലഭിച്ചു" -> Source: "Salary", Amount: 5000, Mode: UPI default, Notes: "")
+    if (type === "Income") {
+      if (/(salary|ശമ്പളം|സാലറി)/i.test(low)) {
+        source = "Salary";
+      } else if (/(t spot|tspot)/i.test(low)) {
+        source = "T spot";
+      } else if (/(b&b|b and b)/i.test(low)) {
+        source = "B&B";
+      } else {
+        source = t
+          .replace(/(\d+(\.\d{1,2})?)/g, '')
+          .replace(/(രൂപ|രൂപയ്ക്ക്|രൂപയുടെ|ലഭിച്ചു|കിട്ടി|കയറി|വന്നു|ഇന്ന്|ഇന്നലെ|ക്യാഷ്|ഗൂഗിൾ\s*പേ|ജിപേ|യുപിഐ|rupees|rs|inr|received|credited|got|today|yesterday|cash|upi|gpay)/gi, '')
+          .replace(/[₹,.'"]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim() || "Income";
+      }
+      notes = "";
+    }
+    // Rule 2: Food Expense (e.g. "ഇന്ന് 120 രൂപയ്ക്ക് ബിരിയാണി കഴിച്ചു" -> Source: "Food", Notes: "Biryani", Amount: 120, Mode: Cash/UPI)
+    else if (type === "Expense") {
+      const foodItemsMap = [
+        { re: /(biryani|biriyani|ബിരിയാണി|ബിരിയാനി)/i, name: "Biryani" },
+        { re: /(shawarma|shavarma|ഷവർമ|ഷവർമ്മ)/i, name: "Shawarma" },
+        { re: /(mandi|manthi|മന്തി)/i, name: "Mandi" },
+        { re: /(alfaham|al faham|അൽഫാം)/i, name: "Alfaham" },
+        { re: /(porotta|parotta|പൊറോട്ട)/i, name: "Porotta" },
+        { re: /(tea|chai|chaya|ചായ)/i, name: "Tea" },
+        { re: /(coffee|കാപ്പി|കോഫി)/i, name: "Coffee" },
+        { re: /(juice|ജ്യൂസ്)/i, name: "Juice" },
+        { re: /(burger|ബർഗർ)/i, name: "Burger" },
+        { re: /(pizza|പിസ്സ)/i, name: "Pizza" },
+        { re: /(lunch|ഉച്ചഭക്ഷണം|മീൽസ്|meals|ഊണ്)/i, name: "Lunch" },
+        { re: /(dinner|രാത്രി\s*ഭക്ഷണം)/i, name: "Dinner" },
+        { re: /(breakfast|പ്രാതൽ|ചായയും\s*കടിയും)/i, name: "Breakfast" },
+        { re: /(snack|snacks|കടി|പലഹാരം|സ്നാക്സ്|puffs|പഫ്സ്|samosa|സമൂസ|pazham pori|പഴംപൊരി)/i, name: "Snacks" },
+        { re: /(food|ഭക്ഷണം|കഴിച്ചു|കഴിക്കാൻ|hotel|ഹോട്ടൽ|bakery|ബേക്കറി|swiggy|zomato)/i, name: "Food" }
+      ];
+
+      let matchedFood = null;
+      for (const fi of foodItemsMap) {
+        if (fi.re.test(low)) {
+          matchedFood = fi.name;
+          break;
+        }
+      }
+
+      if (matchedFood) {
+        source = "Food";
+        notes = (matchedFood === "Food") ? "" : matchedFood;
+      } else if (/(petrol|പെട്രോൾ)/i.test(low)) {
+        source = "Petrol";
+        notes = "";
+      } else if (/(diesel|ഡീസൽ)/i.test(low)) {
+        source = "Diesel";
+        notes = "";
+      } else if (/(recharge|റീചാർജ്)/i.test(low)) {
+        source = "Recharge";
+        notes = "";
+      } else if (/(wifi|വൈഫൈ)/i.test(low)) {
+        source = "Wifi";
+        notes = "";
+      } else if (/(shopping|ഷോപ്പിംഗ്)/i.test(low)) {
+        source = "Shopping";
+        notes = "";
+      } else if (/(cloth|വസ്ത്രം|ഡ്രസ്സ്|dress)/i.test(low)) {
+        source = "Cloth";
+        notes = "";
+      } else {
+        source = t
+          .replace(/(\d+(\.\d{1,2})?)/g, '')
+          .replace(/(രൂപ|രൂപയ്ക്ക്|രൂപയുടെ|ഇന്ന്|ഇന്നലെ|ക്യാഷ്|ഗൂഗിൾ\s*പേ|ജിപേ|യുപിഐ|വാങ്ങി|കൊടുത്തു|ചെലവ്|ചെലവായി|rupees|rs|inr|spent|paid|for|via|by|today|yesterday|cash|upi|gpay)/gi, '')
+          .replace(/[₹,.'"]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim() || "Expense";
+        notes = "";
+      }
+    }
+    // Rule 3: Loan
+    else if (type === "Loan") {
+      if (/(took|borrowed|വാങ്ങി)/i.test(low)) finalMode = isCash && !isBOI ? 'Took Loan (Cash)' : 'Took Loan (UPI)';
+      else if (/(returned|got back|തിരികെ കിട്ടി)/i.test(low)) finalMode = isCash && !isBOI ? 'Loan Returned (Cash)' : 'Loan Returned (UPI)';
+      else if (/(repaid|paid back|തിരികെ കൊടുത്തു)/i.test(low)) finalMode = isCash && !isBOI ? 'Repaid Loan (Cash)' : 'Repaid Loan (UPI)';
+      else finalMode = isCash && !isBOI ? 'Gave Loan (Cash)' : 'Gave Loan (UPI)';
+      source = t
+        .replace(/(\d+(\.\d{1,2})?)/g, '')
+        .replace(/(രൂപ|രൂപയ്ക്ക്|കടം|ലോൺ|കൊടുത്തു|വാങ്ങി|തിരികെ|കിട്ടി|ഇന്ന്|ഇന്നലെ|ക്യാഷ്|യുപിഐ|loan|gave|took|repaid|returned|cash|upi|rs|rupees)/gi, '')
+        .replace(/[₹,.'"]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      notes = "";
+    }
+    // Rule 4: Transfer
+    else if (type === "Transfer") {
+      if (/(sbi to boi)/i.test(low)) finalMode = 'SBI to BOI';
+      else if (/(boi to sbi)/i.test(low)) finalMode = 'BOI to SBI';
+      else if (/(upi to cash|atm|withdraw)/i.test(low) && !isBOI) finalMode = 'UPI to Cash';
+      else if (/(cash to upi|deposit)/i.test(low) && !isBOI) finalMode = 'Cash to UPI';
+      source = finalMode === 'SBI to BOI' ? 'SBI to BOI Transfer' : (finalMode === 'BOI to SBI' ? 'BOI to SBI Transfer' : 'Transfer');
+      notes = "";
+    }
+
+    return { date, type, source, mode: finalMode, amount, notes };
+  }
+
+  function applyParsedEntryToForm(parsed) {
+    if (!parsed) return;
+    if (parsed.type) setType(parsed.type, false);
+    const row = document.querySelector('#entriesContainer .entry-row');
+    if (!row) return;
+    if (parsed.date) row.querySelector('.f-date').value = normalizeDateToISO(parsed.date) || getTodayISO();
+    const modeSel = row.querySelector('.f-mode');
+    if (parsed.mode && Array.from(modeSel.options).some(o => o.value === parsed.mode)) {
+      modeSel.value = parsed.mode;
+      modeSel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    row.querySelector('.f-source').value = parsed.source || "";
+    if (parsed.amount > 0) row.querySelector('.f-amount').value = parsed.amount;
+    row.querySelector('.f-notes').value = parsed.notes || "";
+
+    showMismatchWarningIfAny(parsed.type || currentType, parsed.source || "", parsed.mode || modeSel.value, Number(parsed.amount) || 0);
+    showToast("✨ Voice entry filled!", "success");
+  }
+
+  function parseNaturalLanguageEntry(textOverride) {
+    const text = String(textOverride || "").trim();
+    if (!text) return;
+
+    showLoader("✨ Understanding...");
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "ai_parse_entry",
+        account: currentAccount,
+        text: text
+      })
+    })
+    .then(r => r.json())
+    .then(res => {
+      hideLoader();
+      if (res && res.status === 'ok' && res.data) {
+        applyParsedEntryToForm(res.data);
+      } else {
+        applyParsedEntryToForm(localParseNaturalLanguageEntry(text));
+      }
+    })
+    .catch(() => {
+      hideLoader();
+      applyParsedEntryToForm(localParseNaturalLanguageEntry(text));
+    });
+  }
+
+  function checkEntryMismatch(type, source, mode, amount) {
+    const warnings = [];
+    const s = String(source || "").toLowerCase().trim();
+
+    if (currentAccount === 'BOI' && (String(mode).includes('Cash') || s.includes('cash'))) {
+      warnings.push("BOI account only supports UPI mode. Please verify whether this should be in SBI.");
+    }
+    if (type === 'Expense' && /(salary|dividend|bonus|refund|interest received)/i.test(s)) {
+      warnings.push(`"${source}" looks like an Income item, but Expense tab is selected.`);
+    }
+    if (type === 'Income' && /(petrol|diesel|tea|coffee|lunch|dinner|biryani|shawarma|recharge|rent|wifi)/i.test(s)) {
+      warnings.push(`"${source}" looks like an Expense item, but Income tab is selected.`);
+    }
+    if (type === 'Loan' && (mode.startsWith('Loan Returned') || mode.startsWith('Repaid Loan'))) {
+      const key = s;
+      let net = 0;
+      allTransactions.forEach(item => {
+        if (item.type !== 'Loan') return;
+        if (String(item.source || "").toLowerCase().trim() !== key) return;
+        const a = Number(item.amount) || 0;
+        if (item.mode.startsWith('Gave Loan') || item.mode.startsWith('Repaid Loan')) net += a;
+        if (item.mode.startsWith('Took Loan') || item.mode.startsWith('Loan Returned')) net -= a;
+      });
+      if (Math.abs(net) > 0 && amount > Math.abs(net) + 0.01) {
+        warnings.push(`Settlement amount (${formatINR(amount)}) exceeds the pending loan balance for "${source}" (${formatINR(Math.abs(net))}).`);
+      }
+    }
+    return warnings;
+  }
+
+  function showMismatchWarningIfAny(type, source, mode, amount) {
+    const box = document.getElementById('mismatchWarningBox');
+    if (!box) return;
+    const warnings = checkEntryMismatch(type, source, mode, amount);
+    if (warnings.length > 0) {
+      box.innerHTML = "⚠️ <strong>Mismatch Warning:</strong><br>• " + warnings.join("<br>• ");
+      box.classList.remove('hidden');
+    } else {
+      box.classList.add('hidden');
+      box.innerHTML = "";
+    }
+  }
+
+  document.getElementById('entriesContainer').addEventListener('input', function() {
+    const row = document.querySelector('#entriesContainer .entry-row');
+    if (!row) return;
+    const src = row.querySelector('.f-source').value.trim();
+    const mode = row.querySelector('.f-mode').value;
+    const amt = Number(row.querySelector('.f-amount').value) || 0;
+    if (src) showMismatchWarningIfAny(currentType, src, mode, amt);
+  });
+
+  function renderSmartInsightsResult(summary, alerts, tips) {
+    const sumEl = document.getElementById('aiInsightsSummary');
+    const alertsEl = document.getElementById('aiInsightsAlerts');
+    const tipsEl = document.getElementById('aiInsightsTips');
+    if (sumEl) sumEl.innerHTML = summary || "No data available yet.";
+    if (alertsEl) {
+      alertsEl.innerHTML = (alerts || []).map(a => `<div class="ai-alert-item">⚠️ ${a}</div>`).join('');
+    }
+    if (tipsEl) {
+      tipsEl.innerHTML = (tips || []).map(t => `<div class="ai-tip-item">💡 ${t}</div>`).join('');
+    }
+  }
+
+  function generateLocalSmartInsights() {
+    const now = new Date();
+    const currYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const prevYM = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+
+    let currExp = 0, currInc = 0, prevExp = 0, foodExp = 0;
+    const catTotals = {};
+    allTransactions.forEach(t => {
+      const iso = normalizeDateToISO(t.date);
+      const amt = Number(t.amount) || 0;
+      if (iso.startsWith(currYM)) {
+        if (t.type === 'Expense') {
+          currExp += amt;
+          catTotals[t.source] = (catTotals[t.source] || 0) + amt;
+          if (isFoodExpense(t.source)) foodExp += amt;
+        } else if (t.type === 'Income') {
+          currInc += amt;
+        }
+      } else if (iso.startsWith(prevYM) && t.type === 'Expense') {
+        prevExp += amt;
+      }
+    });
+
+    const topCat = Object.entries(catTotals).sort((a, b) => b[1] - a[1])[0];
+    const summary = `This month (${currentAccount}): Income <strong>${formatINR(currInc)}</strong>, Expense <strong>${formatINR(currExp)}</strong>, Food <strong>${formatINR(foodExp)}</strong>.` +
+      (topCat ? ` Top expense category is <strong>${topCat[0]}</strong> (${formatINR(topCat[1])}).` : '');
+
+    const alerts = [];
+    if (prevExp > 0 && currExp > prevExp * 1.15) {
+      const pct = Math.round(((currExp - prevExp) / prevExp) * 100);
+      alerts.push(`Overspending alert: Expenses are up ${pct}% compared to last month (${formatINR(prevExp)} → ${formatINR(currExp)}).`);
+    }
+    if (currInc > 0 && currExp > currInc) {
+      alerts.push(`Deficit alert: Expenses (${formatINR(currExp)}) exceeded income (${formatINR(currInc)}) this month.`);
+    }
+
+    const tips = [];
+    if (foodExp > currExp * 0.3 && foodExp > 500) {
+      tips.push(`Food accounts for ${Math.round((foodExp / currExp) * 100)}% of your expenses. Setting a weekly food cap could help you save.`);
+    }
+    if (currInc > currExp) {
+      tips.push(`You have a surplus of ${formatINR(currInc - currExp)} this month — consider moving part of it to savings.`);
+    }
+
+    renderSmartInsightsResult(summary, alerts, tips);
+  }
+
+  function generateSmartInsights() {
+    showLoader("🤖 Analyzing finances...");
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "ai_insights",
+        account: currentAccount
+      })
+    })
+    .then(r => r.json())
+    .then(res => {
+      hideLoader();
+      if (res && res.status === 'ok' && res.data) {
+        renderSmartInsightsResult(res.data.summary, res.data.alerts, res.data.tips);
+      } else {
+        generateLocalSmartInsights();
+      }
+    })
+    .catch(() => {
+      hideLoader();
+      generateLocalSmartInsights();
+    });
+  }
+
+  function answerSmartQALocal(question) {
+    const q = String(question || "").toLowerCase().trim();
+    const now = new Date();
+    const currYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const prevYM = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+
+    const isLastMonth = /(last month|previous month|kazhinja masam|കഴിഞ്ഞ മാസം)/i.test(q);
+    const isThisMonth = /(this month|ee masam|ഈ മാസം)/i.test(q);
+    const isIncome = /(income|salary|varumanam|വരുമാനം|ശമ്പളം)/i.test(q);
+    const isBalance = /(balance|baki|ബാലൻസ്|ബാക്കി)/i.test(q);
+    const isFood = /(food|bhakshanam|meal|hotel|tea|biryani|ഭക്ഷണം|ചായ)/i.test(q);
+
+    if (isBalance) {
+      if (currentAccount === 'BOI') {
+        return `BOI Current Balance: ${formatINR(latestBalances.upi)} (UPI).`;
+      }
+      return `SBI Current Balance — Cash: ${formatINR(latestBalances.cash)}, UPI: ${formatINR(latestBalances.upi)}, Total: ${formatINR(latestBalances.total)}.`;
+    }
+
+    let list = allTransactions.slice();
+    let periodLabel = "All-time";
+    if (isLastMonth) {
+      list = list.filter(t => normalizeDateToISO(t.date).startsWith(prevYM));
+      periodLabel = "Last month";
+    } else if (isThisMonth) {
+      list = list.filter(t => normalizeDateToISO(t.date).startsWith(currYM));
+      periodLabel = "This month";
+    }
+
+    if (isFood) {
+      const total = list.filter(t => t.type === 'Expense' && isFoodExpense(t.source)).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      return `${periodLabel} (${currentAccount}) Food Expense: ${formatINR(total)}.`;
+    }
+    if (isIncome) {
+      const total = list.filter(t => t.type === 'Income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      return `${periodLabel} (${currentAccount}) Total Income: ${formatINR(total)}.`;
+    }
+
+    // Keyword match against transaction source or notes
+    const words = q.replace(/[^a-z0-9\u0D00-\u0D7F ]/gi, '').split(/\s+/).filter(w => w.length >= 3 && !['how','much','total','spent','spend','month','this','last','ethra','aayi','masam','check','give'].includes(w));
+    if (words.length > 0) {
+      const matched = list.filter(t => {
+        const hay = `${t.source} ${t.notes}`.toLowerCase();
+        return words.some(w => hay.includes(w));
+      });
+      if (matched.length > 0) {
+        const total = matched.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        return `${periodLabel} (${currentAccount}) matching "${words.join(' ')}" (${matched.length} entries): ${formatINR(total)}.`;
+      }
+    }
+
+    const totalExp = list.filter(t => t.type === 'Expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    return `${periodLabel} (${currentAccount}) Total Expense: ${formatINR(totalExp)}. (Connect GEMINI_API_KEY in Apps Script for full AI answers in English, Malayalam, and Manglish.)`;
+  }
+
+  function askSmartQA() {
+    const input = document.getElementById('aiQAInput');
+    const ansBox = document.getElementById('aiQAAnswer');
+    const question = input ? input.value.trim() : "";
+    if (!question || !ansBox) return;
+
+    ansBox.classList.remove('hidden');
+    ansBox.innerText = "Thinking...";
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "ai_qa",
+        account: currentAccount,
+        question: question
+      })
+    })
+    .then(r => r.json())
+    .then(res => {
+      if (res && res.status === 'ok' && res.answer) {
+        ansBox.innerText = res.answer;
+      } else {
+        ansBox.innerText = answerSmartQALocal(question);
+      }
+    })
+    .catch(() => {
+      ansBox.innerText = answerSmartQALocal(question);
+    });
+  }
 
   addEntryRow();
   checkAuthSession();
