@@ -1086,6 +1086,187 @@
     color: #fecaca;
   }
 
+
+  /* =========================================================================
+     PROFESSIONAL MICRO-INTERACTIONS & FADE-IN / FADE-OUT ANIMATIONS
+     Easing: cubic-bezier(0.22, 1, 0.36, 1) (fast start, soft settle)
+     Note: Balance privacy mask toggle intentionally has NO animation.
+     ========================================================================= */
+  :root {
+    --ease-pro: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Smooth fade-in for sections & cards */
+  @keyframes proFadeUp {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes proModalIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes activeGlowPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.025); }
+    100% { transform: scale(1); }
+  }
+
+  .section-view-anim {
+    animation: proFadeUp 0.32s var(--ease-pro) forwards;
+  }
+
+  /* Subtle hover lift for SBI/BOI, Balance Boxes, Spend Pills, Nav Buttons, Type Buttons */
+  .bank-btn,
+  .b-card,
+  .spend-pill,
+  .sec-nav-btn,
+  .type-btn,
+  .submit-btn,
+  .add-row-btn,
+  .edit-btn,
+  .del-btn,
+  .settle-btn,
+  .wa-btn,
+  .btn-small,
+  .print-btn,
+  .ai-btn,
+  .icon-pill-btn,
+  .notif-bell-btn,
+  .ai-toggle-btn {
+    transition:
+      transform 0.2s var(--ease-pro),
+      box-shadow 0.22s var(--ease-pro),
+      background-color 0.2s var(--ease-pro),
+      border-color 0.2s var(--ease-pro),
+      opacity 0.2s var(--ease-pro);
+  }
+
+  .bank-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+  }
+  .b-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.2);
+  }
+  .clickable-pill {
+    cursor: pointer;
+    user-select: none;
+  }
+  .spend-pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+  }
+  .sec-nav-btn:hover {
+    transform: translateY(-2px);
+  }
+  .type-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.12);
+  }
+  .type-btn.active {
+    animation: activeGlowPulse 0.28s var(--ease-pro);
+  }
+  .type-btn.active.inc { box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22); }
+  .type-btn.active.exp { box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22); }
+  .type-btn.active.trn { box-shadow: 0 4px 12px rgba(217, 119, 6, 0.22); }
+  .type-btn.active.lon { box-shadow: 0 4px 12px rgba(124, 58, 237, 0.22); }
+
+  /* Subtle press effect on interactive buttons */
+  .bank-btn:active,
+  .sec-nav-btn:active,
+  .type-btn:active,
+  .submit-btn:active,
+  .add-row-btn:active,
+  .edit-btn:active,
+  .del-btn:active,
+  .settle-btn:active,
+  .wa-btn:active,
+  .btn-small:active,
+  .print-btn:active,
+  .ai-btn:active,
+  .clickable-pill:active,
+  .icon-pill-btn:active,
+  .notif-bell-btn:active,
+  .ai-toggle-btn:active {
+    transform: scale(0.975);
+  }
+
+  /* Transaction & Loan list item smooth hover */
+  .tx-item,
+  .person-item {
+    transition:
+      transform 0.18s var(--ease-pro),
+      box-shadow 0.2s var(--ease-pro),
+      background-color 0.18s var(--ease-pro);
+  }
+  .tx-item:hover {
+    transform: translateX(3px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  }
+  .person-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+  }
+
+  /* Modal professional fade-in + zoom */
+  .modal-backdrop {
+    transition: opacity 0.22s var(--ease-pro);
+  }
+  .modal-box {
+    animation: proModalIn 0.26s var(--ease-pro) forwards;
+  }
+
+  /* Soft focus glow on input fields */
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    transition: border-color 0.18s var(--ease-pro), box-shadow 0.2s var(--ease-pro);
+  }
+
+
+  /* Lightweight Custom Category Chips */
+  .custom-cat-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .custom-cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+  }
+  .custom-cat-chip .cat-name {
+    cursor: pointer;
+  }
+  .custom-cat-chip .cat-del {
+    border: none;
+    background: transparent;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0 2px;
+    opacity: 0.35;
+    transition: opacity 0.18s ease;
+  }
+  .custom-cat-chip:hover .cat-del {
+    opacity: 1;
+  }
+  body.dark-theme .custom-cat-chip {
+    background: rgba(30, 41, 59, 0.9);
+    color: #93c5fd;
+    border-color: rgba(148, 163, 184, 0.3);
+  }
+
 </style>
 </head>
 <body>
@@ -1103,16 +1284,16 @@
   <div class="login-card">
     <img id="loginPhoto" class="profile-avatar" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik Profile">
     <div class="greeting-badge" id="greetingBadge">☀️ Good Morning</div>
-    <h2 class="login-title"><span class="emoji-normal">💼</span><span class="login-title-text">Ashik's Wallet</span></h2>
-    <p class="login-sub">🔐 Personal Finance & Ledger</p>
+    <h2 class="login-title"><span class="login-title-text">Wallet</span></h2>
+    <p class="login-sub">Personal Finance & Ledger</p>
 
     <form id="loginForm">
       <div class="login-group">
-        <label>👤 Username</label>
+        <label>Username</label>
         <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username" required>
       </div>
       <div class="login-group">
-        <label>🔑 Password</label>
+        <label>Password</label>
         <div class="password-wrapper">
           <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" required>
           <button type="button" class="eye-btn" id="togglePassBtn" onclick="togglePasswordVisibility()" title="Show/Hide Password">
@@ -1124,10 +1305,10 @@
         </div>
       </div>
       <div class="forgot-row">
-        <button type="button" class="forgot-link-btn" onclick="openForgotModal()">❓ Forgot Password?</button>
+        <button type="button" class="forgot-link-btn" onclick="openForgotModal()">Forgot Password?</button>
       </div>
       <div class="login-error" id="loginError"></div>
-      <button type="submit" class="submit-btn" id="loginBtn">🔓 Unlock Wallet</button>
+      <button type="submit" class="submit-btn" id="loginBtn">Login</button>
     </form>
   </div>
 </div>
@@ -1170,7 +1351,6 @@
     <div class="user-chip" onclick="openProfileSettings()" title="Open Profile & Settings">
       <img id="headerPhoto" src="https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2" onerror="this.src='https://ui-avatars.com/api/?name=Ashik&background=2563eb&color=fff&size=160&bold=true'" alt="Ashik">
       <span id="headerName">💼 Ashik's Wallet</span>
-      <span style="font-size:12px; opacity:0.65;">⚙️</span>
     </div>
     <div class="header-actions">
       <button type="button" class="ai-toggle-btn" id="aiToggleBtn" onclick="toggleAIFeatures()" title="Show/Hide AI Features">✨ AI</button>
@@ -1204,11 +1384,11 @@
   </div>
 
   <div class="spend-pills-row">
-    <div class="spend-pill">
+    <div class="spend-pill clickable-pill" onclick="openExpenseHistoryByDay(0)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openExpenseHistoryByDay(0);}">
       <span>🔥 Today's Expense</span>
       <span class="spend-pill-val" id="todaySpendVal">₹0</span>
     </div>
-    <div class="spend-pill">
+    <div class="spend-pill clickable-pill" onclick="openExpenseHistoryByDay(-1)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openExpenseHistoryByDay(-1);}">
       <span>📅 Yesterday's Expense</span>
       <span class="spend-pill-val" id="yesterdaySpendVal">₹0</span>
     </div>
@@ -1247,6 +1427,7 @@
 
       <form id="txForm">
         <div id="entriesContainer"></div>
+        <div id="customCategoryChips" class="custom-cat-wrap hidden"></div>
 
         <div class="action-bar">
           <button type="button" class="add-row-btn" id="addRowBtn" onclick="addEntryRow()">➕ Add Row (1/5)</button>
@@ -1664,6 +1845,7 @@
   let yearlyGrowthChartInstance = null;
   let autoLogoutTimer = null;
   let isHandlingHashChange = false;
+  let hasSwitchedAccountOnce = false;
   let checkReminderOnThisLoad = false;
   const MAX_ROWS = 5;
 
@@ -2227,7 +2409,7 @@
     updateNavLinkHrefs();
     const loginScreen = document.getElementById('loginScreen');
     if (loginScreen && !loginScreen.classList.contains('hidden')) {
-      document.title = "Ashik's Wallet - Login";
+      document.title = "Wallet - Login";
       if (window.location.hash !== "#/login") {
         isHandlingHashChange = true;
         if (replace) {
@@ -2390,6 +2572,11 @@
   function switchBankAccount(account) {
     if (currentAccount === account) return;
     triggerHaptic([22, 30, 22]);
+    if (!hasSwitchedAccountOnce && currentAccount === 'SBI' && account === 'BOI') {
+      currentSection = 'Entry';
+      currentType = 'Income';
+    }
+    hasSwitchedAccountOnce = true;
     currentAccount = account;
     applyAccountModeUI(false);
     loadData(true);
@@ -3500,6 +3687,7 @@
     currentAccount = "SBI";
     currentSection = "Entry";
     currentType = "Income";
+    hasSwitchedAccountOnce = false;
     isBalanceHidden = true;
     document.getElementById("privacyBtn").innerText = "🙈";
     document.getElementById("cashBal").innerText = "₹•••••";
@@ -3527,7 +3715,7 @@
 
     errEl.innerText = "";
     btn.disabled = true;
-    showLoader("🔐 Unlocking...");
+    showLoader("Login...");
 
     fetch(SCRIPT_URL, {
       method: "POST",
@@ -3548,6 +3736,7 @@
         currentAccount = "SBI";
         currentSection = "Entry";
         currentType = "Income";
+        hasSwitchedAccountOnce = false;
         checkReminderOnThisLoad = true;
         const finalPhoto = data.photoUrl || DEFAULT_PHOTO;
         setSavedAuth({
@@ -3568,33 +3757,93 @@
     });
   });
 
-  const defaultSources = [
-    "Salary",
-    "T spot",
-    "B&B",
-    "Petrol",
-    "Tea",
-    "Save",
-    "Diesel",
-    "Recharge",
-    "Shopping",
-    "Cloth",
-    "Wifi",
-    "SBI to BOI Transfer",
-    "BOI to SBI Transfer",
-    "UPI Exchange",
-    "Cash Exchange",
-    "ATM Withdrawal",
-    "Cash Deposit"
-  ];
+  const DEFAULT_CATEGORIES = {
+    SBI: {
+      Income: ["Salary", "T spot", "B&B"],
+      Expense: ["Petrol", "Tea", "Save", "Diesel", "Recharge", "Shopping", "Cloth", "Wifi"]
+    },
+    BOI: {
+      Income: ["Salary"],
+      Expense: []
+    }
+  };
+
+  function getCategoryStorageKey(account, type) {
+    const acc = (account === 'BOI') ? 'BOI' : 'SBI';
+    const tp = (type === 'Income') ? 'Income' : 'Expense';
+    return `custom_cats_v1_${acc}_${tp}`;
+  }
+
+  function getCustomCategories(account, type) {
+    if (type !== 'Income' && type !== 'Expense') return [];
+    try {
+      return JSON.parse(localStorage.getItem(getCategoryStorageKey(account, type)) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCustomCategories(account, type, list) {
+    if (type !== 'Income' && type !== 'Expense') return;
+    localStorage.setItem(getCategoryStorageKey(account, type), JSON.stringify(list));
+  }
+
+  function getActiveCategoryList(account, type) {
+    const acc = (account === 'BOI') ? 'BOI' : 'SBI';
+    const tp = (type === 'Income') ? 'Income' : 'Expense';
+    const defaults = DEFAULT_CATEGORIES[acc][tp] || [];
+    const custom = getCustomCategories(acc, tp);
+    return Array.from(new Set([...defaults, ...custom]));
+  }
 
   function updateSourceDatalist(sheetSources = []) {
-    let savedSources = JSON.parse(localStorage.getItem("custom_finance_sources_v3") || "[]");
-    const combined = Array.from(new Set([...defaultSources, ...savedSources, ...sheetSources]));
-    localStorage.setItem("custom_finance_sources_v3", JSON.stringify(combined));
-
     const datalist = document.getElementById("sourceList");
+    if (!datalist) return;
+    if (currentType !== 'Income' && currentType !== 'Expense') {
+      datalist.innerHTML = "";
+      renderCustomCategoryChips();
+      return;
+    }
+    const combined = getActiveCategoryList(currentAccount, currentType);
     datalist.innerHTML = combined.map(src => `<option value="${src}">`).join("");
+    renderCustomCategoryChips();
+  }
+
+  function removeCustomCategory(name) {
+    if (currentType !== 'Income' && currentType !== 'Expense') return;
+    const custom = getCustomCategories(currentAccount, currentType);
+    const updated = custom.filter(c => c.toLowerCase() !== String(name).toLowerCase());
+    saveCustomCategories(currentAccount, currentType, updated);
+    updateSourceDatalist();
+  }
+
+  function selectCustomCategoryChip(name) {
+    const firstInput = document.querySelector('#entriesContainer .f-source');
+    if (firstInput) {
+      firstInput.value = name;
+      firstInput.focus();
+    }
+  }
+
+  function renderCustomCategoryChips() {
+    const container = document.getElementById('customCategoryChips');
+    if (!container) return;
+    if (currentType !== 'Income' && currentType !== 'Expense') {
+      container.innerHTML = "";
+      container.classList.add('hidden');
+      return;
+    }
+    const custom = getCustomCategories(currentAccount, currentType);
+    if (!custom.length) {
+      container.innerHTML = "";
+      container.classList.add('hidden');
+      return;
+    }
+    container.classList.remove('hidden');
+    container.innerHTML = custom.map(c => {
+      const safe = String(c).replace(/'/g, "\'");
+      return `<span class="custom-cat-chip"><span class="cat-name" onclick="selectCustomCategoryChip('${safe}')">${c}</span><button type="button" class="cat-del" title="Remove" onclick="removeCustomCategory('${safe}')">×</button></span>`;
+    }).join('');
   }
 
   function updatePeopleDatalist(sheetPeople = []) {
@@ -3603,12 +3852,13 @@
     localStorage.setItem("custom_loan_people", JSON.stringify(combined));
 
     const datalist = document.getElementById("peopleList");
-    datalist.innerHTML = combined.map(p => `<option value="${p}">`).join("");
+    if (datalist) datalist.innerHTML = combined.map(p => `<option value="${p}">`).join("");
   }
 
-  function addNameToMemory(name, isPerson) {
+  function addNameToMemory(name, isPerson, explicitType = null) {
     if (!name) return;
     const clean = name.trim();
+    if (!clean) return;
     if (isPerson) {
       let savedPeople = JSON.parse(localStorage.getItem("custom_loan_people") || "[]");
       if (!savedPeople.some(p => p.toLowerCase() === clean.toLowerCase())) {
@@ -3616,13 +3866,18 @@
         localStorage.setItem("custom_loan_people", JSON.stringify(savedPeople));
         updatePeopleDatalist();
       }
-    } else {
-      let savedSources = JSON.parse(localStorage.getItem("custom_finance_sources_v3") || "[]");
-      if (!savedSources.includes(clean)) {
-        savedSources.push(clean);
-        localStorage.setItem("custom_finance_sources_v3", JSON.stringify(savedSources));
-        updateSourceDatalist();
-      }
+      return;
+    }
+    const tp = explicitType || currentType;
+    if (tp !== 'Income' && tp !== 'Expense') return;
+    const defaults = DEFAULT_CATEGORIES[currentAccount === 'BOI' ? 'BOI' : 'SBI'][tp] || [];
+    const custom = getCustomCategories(currentAccount, tp);
+    const existsInDefaults = defaults.some(d => d.toLowerCase() === clean.toLowerCase());
+    const existsInCustom = custom.some(c => c.toLowerCase() === clean.toLowerCase());
+    if (!existsInDefaults && !existsInCustom) {
+      custom.push(clean);
+      saveCustomCategories(currentAccount, tp, custom);
+      updateSourceDatalist();
     }
   }
 
@@ -3834,6 +4089,7 @@
       syncRouteHash(false);
     }
 
+    updateSourceDatalist();
     const cfg = getRowConfig(type);
     const rows = document.querySelectorAll('#entriesContainer .entry-row');
     rows.forEach(row => {
@@ -4017,6 +4273,22 @@
         document.getElementById('txList').innerHTML = "<div style='color:#dc2626; font-size:13px;'>⚠️ Failed to load data. Check internet connection or Apps Script deployment.</div>";
         showToast("⚠️ Failed to sync data", "error");
       });
+  }
+
+
+  function openExpenseHistoryByDay(daysOffset) {
+    triggerHaptic(16);
+    const targetISO = getDateOffsetISO(daysOffset);
+    switchMainSection('History', false, false);
+    const fromEl = document.getElementById('filterFrom');
+    const toEl = document.getElementById('filterTo');
+    const typeEl = document.getElementById('filterType');
+    const searchEl = document.getElementById('searchInput');
+    if (fromEl) fromEl.value = targetISO;
+    if (toEl) toEl.value = targetISO;
+    if (typeEl) typeEl.value = 'Expense';
+    if (searchEl) searchEl.value = '';
+    applyFilter();
   }
 
   function setThisMonth() {
@@ -5262,62 +5534,6 @@
     });
   }
 
-  function answerSmartQALocal(question) {
-    const q = String(question || "").toLowerCase().trim();
-    const now = new Date();
-    const currYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const prevYM = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
-
-    const isLastMonth = /(last month|previous month|kazhinja masam|കഴിഞ്ഞ മാസം)/i.test(q);
-    const isThisMonth = /(this month|ee masam|ഈ മാസം)/i.test(q);
-    const isIncome = /(income|salary|varumanam|വരുമാനം|ശമ്പളം)/i.test(q);
-    const isBalance = /(balance|baki|ബാലൻസ്|ബാക്കി)/i.test(q);
-    const isFood = /(food|bhakshanam|meal|hotel|tea|biryani|ഭക്ഷണം|ചായ)/i.test(q);
-
-    if (isBalance) {
-      if (currentAccount === 'BOI') {
-        return `BOI Current Balance: ${formatINR(latestBalances.upi)} (UPI).`;
-      }
-      return `SBI Current Balance — Cash: ${formatINR(latestBalances.cash)}, UPI: ${formatINR(latestBalances.upi)}, Total: ${formatINR(latestBalances.total)}.`;
-    }
-
-    let list = allTransactions.slice();
-    let periodLabel = "All-time";
-    if (isLastMonth) {
-      list = list.filter(t => normalizeDateToISO(t.date).startsWith(prevYM));
-      periodLabel = "Last month";
-    } else if (isThisMonth) {
-      list = list.filter(t => normalizeDateToISO(t.date).startsWith(currYM));
-      periodLabel = "This month";
-    }
-
-    if (isFood) {
-      const total = list.filter(t => t.type === 'Expense' && isFoodExpense(t.source)).reduce((s, t) => s + (Number(t.amount) || 0), 0);
-      return `${periodLabel} (${currentAccount}) Food Expense: ${formatINR(total)}.`;
-    }
-    if (isIncome) {
-      const total = list.filter(t => t.type === 'Income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-      return `${periodLabel} (${currentAccount}) Total Income: ${formatINR(total)}.`;
-    }
-
-    // Keyword match against transaction source or notes
-    const words = q.replace(/[^a-z0-9\u0D00-\u0D7F ]/gi, '').split(/\s+/).filter(w => w.length >= 3 && !['how','much','total','spent','spend','month','this','last','ethra','aayi','masam','check','give'].includes(w));
-    if (words.length > 0) {
-      const matched = list.filter(t => {
-        const hay = `${t.source} ${t.notes}`.toLowerCase();
-        return words.some(w => hay.includes(w));
-      });
-      if (matched.length > 0) {
-        const total = matched.reduce((s, t) => s + (Number(t.amount) || 0), 0);
-        return `${periodLabel} (${currentAccount}) matching "${words.join(' ')}" (${matched.length} entries): ${formatINR(total)}.`;
-      }
-    }
-
-    const totalExp = list.filter(t => t.type === 'Expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
-    return `${periodLabel} (${currentAccount}) Total Expense: ${formatINR(totalExp)}. (Connect GEMINI_API_KEY in Apps Script for full AI answers in English, Malayalam, and Manglish.)`;
-  }
-
   function askSmartQA() {
     const input = document.getElementById('aiQAInput');
     const ansBox = document.getElementById('aiQAAnswer');
@@ -5340,11 +5556,12 @@
       if (res && res.status === 'ok' && res.answer) {
         ansBox.innerText = res.answer;
       } else {
-        ansBox.innerText = answerSmartQALocal(question);
+        const errMsg = (res && res.error) ? ` (${res.error})` : "";
+        ansBox.innerText = `⚠️ Gemini AI is not responding right now${errMsg}. Please check that GEMINI_API_KEY is saved in Apps Script → Project Settings → Script Properties and that you deployed a New Version.`;
       }
     })
     .catch(() => {
-      ansBox.innerText = answerSmartQALocal(question);
+      ansBox.innerText = "⚠️ Connection error while contacting Gemini AI. Please check your internet connection or Apps Script deployment.";
     });
   }
 
