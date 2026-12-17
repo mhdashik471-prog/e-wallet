@@ -369,7 +369,21 @@
     transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
     animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
-  .b-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18); }
+  .b-card {
+    cursor: pointer;
+    will-change: transform, box-shadow;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .b-card:hover,
+  #cashCardBox:hover,
+  #upiCardBox:hover,
+  #totalCardBox:hover,
+  .b-card.total:hover,
+  .b-card.boi-single-card:hover {
+    transform: translateY(-4px) scale(1.015);
+    border-color: rgba(37, 99, 235, 0.55);
+    box-shadow: 0 12px 26px rgba(37, 99, 235, 0.32), 0 0 14px rgba(59, 130, 246, 0.28);
+  }
   .b-card.total {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
     color: #fff;
@@ -1267,6 +1281,79 @@
     border-color: rgba(148, 163, 184, 0.3);
   }
 
+
+  .cat-popup-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+    max-height: 210px;
+    overflow-y: auto;
+    z-index: 500;
+    padding: 4px;
+  }
+  .cat-popup-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease;
+  }
+  .cat-popup-item:hover { background: #eff6ff; }
+  .cat-popup-del {
+    border: none;
+    background: transparent;
+    color: #dc2626;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0 4px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .cat-popup-item:hover .cat-popup-del { opacity: 1; }
+  body.dark-theme .cat-popup-list {
+    background: rgba(15, 23, 42, 0.96);
+    border-color: rgba(148, 163, 184, 0.35);
+  }
+  body.dark-theme .cat-popup-item { color: #f8fafc; }
+  body.dark-theme .cat-popup-item:hover { background: rgba(37, 99, 235, 0.25); }
+
+
+  /* Drag & Drop History Arrangement */
+  .drag-item {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+  .drag-item.dragging {
+    opacity: 0.65;
+    transform: scale(1.02);
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.25);
+    border-color: #2563eb !important;
+    cursor: grabbing;
+    z-index: 100;
+  }
+  .drag-handle {
+    font-size: 16px;
+    color: #64748b;
+    padding: 0 6px 0 2px;
+    cursor: grab;
+    user-select: none;
+  }
+
 </style>
 </head>
 <body>
@@ -1613,6 +1700,8 @@
             <option value="Income">💰 Income Only</option>
             <option value="Expense">💸 Expense Only</option>
             <option value="Food" id="filterFoodOpt">🍔 Food Expenses</option>
+            <option value="Cash">💵 Cash Only</option>
+            <option value="UPI">📲 UPI Only</option>
             <option value="Loan">🤝 All Loans</option>
             <option value="Transfer" id="filterTransferOpt">⇄ Self Transfers</option>
           </select>
@@ -1658,6 +1747,7 @@
           <label>🏷️ Transaction Type</label>
           <select id="editType" onchange="updateEditModeOptions()" required>
             <option value="Income">💰 Income</option>
+            <option value="Opening">🏦 Opening</option>
             <option value="Expense">💸 Expense</option>
             <option value="Transfer">⇄ Transfer</option>
             <option value="Loan">🤝 Loan</option>
@@ -1779,9 +1869,37 @@
       <input type="time" id="dailyReminderTimeInput" value="21:00" onchange="saveDailyReminderTime()" style="width:auto; font-weight:700;">
     </div>
 
+    <button type="button" class="settings-row" style="width:100%; text-align:left; cursor:pointer; font-family:inherit;" onclick="openHistoryArrangeModal()">
+      <div class="settings-row-info">
+        <div class="settings-row-title">↕️ History Arrangement</div>
+        <div class="settings-row-sub">Tap to reorder history entries up or down</div>
+      </div>
+      <span style="font-size:14px; font-weight:800; color:#2563eb;">➔</span>
+    </button>
+
     <div class="modal-actions" style="flex-direction:column; gap:8px; margin-top:16px;">
       <button type="button" class="logout-btn" style="width:100%; padding:12px; font-size:14px; border-radius:10px;" onclick="closeProfileSettings(); logout();">🚪 Logout</button>
       <button type="button" class="cancel-btn" onclick="closeProfileSettings()">✖️ Close</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-backdrop hidden" id="historyArrangeModal">
+  <div class="modal-box" style="max-width: 560px;">
+    <div class="modal-header">
+      <h3>↕️ History Arrangement</h3>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" class="btn-small" onclick="resetHistoryArrangement()">🔄 Reset</button>
+        <button type="button" class="close-modal" onclick="closeHistoryArrangeModal()">×</button>
+      </div>
+    </div>
+    <p style="font-size:12px; color:#64748b; margin-top:0; margin-bottom:10px;">
+      Long-press & drag (or drag with mouse) to reorder entries. Syncs automatically across all devices.
+    </p>
+    <div id="historyArrangeList" style="display:flex; flex-direction:column; gap:8px; max-height:420px; overflow-y:auto;"></div>
+    <div class="modal-actions">
+      <button type="button" class="cancel-btn" onclick="closeHistoryArrangeModal()">✖️ Close</button>
     </div>
   </div>
 </div>
@@ -1828,7 +1946,7 @@
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxnshYN6k7Fj4Whboyvs6ccCYBg4QMHhXJOOJ3fyoZMQydS_WWLAHLldZShwtaCl2XOKA/exec";
   const DEFAULT_PHOTO = "https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2";
-  const LOADER_DURATION = 250;
+  const LOADER_DURATION = 150;
   const AUTO_LOGOUT_MS = 10 * 60 * 1000; // 10 minutes silent auto logout
   const REMINDER_STORAGE_KEY = "ashik_loan_reminders_v1";
 
@@ -2336,6 +2454,8 @@
       const lastAct = Number(localStorage.getItem(AUTH_ACTIVITY_KEY) || "0");
       if (lastAct > 0 && (Date.now() - lastAct) > AUTO_LOGOUT_MS) {
         clearSavedAuth();
+    sessionBaselineOrder.SBI = null;
+    sessionBaselineOrder.BOI = null;
         return null;
       }
       return JSON.parse(raw);
@@ -3597,7 +3717,16 @@
     animateValue(document.getElementById('upiBal'), prevUpi, latestBalances.upi, 650);
     animateValue(document.getElementById('totalBal'), prevTotal, latestBalances.total, 650);
 
+    const payloadAcc = (data && data.account === 'BOI') ? 'BOI' : 'SBI';
     allTransactions = data.transactions || [];
+    if (Array.isArray(data.historyOrder)) {
+      if (data.historyOrder.length > 0) {
+        saveCustomHistoryOrder(payloadAcc, data.historyOrder, false);
+      } else {
+        localStorage.removeItem(getHistoryOrderKey(payloadAcc));
+      }
+    }
+    ensureSessionBaselineOrder(payloadAcc, getCustomHistoryOrder(payloadAcc));
     
     if (data.sources) updateSourceDatalist(data.sources);
     if (data.people) updatePeopleDatalist(data.people);
@@ -3715,7 +3844,7 @@
 
     errEl.innerText = "";
     btn.disabled = true;
-    showLoader("Login...");
+    showLoader("Log in...");
 
     fetch(SCRIPT_URL, {
       method: "POST",
@@ -3760,7 +3889,7 @@
   const DEFAULT_CATEGORIES = {
     SBI: {
       Income: ["Salary", "T spot", "B&B"],
-      Expense: ["Petrol", "Tea", "Save", "Diesel", "Recharge", "Shopping", "Cloth", "Wifi"]
+      Expense: ["Petrol", "Tea", "Save", "Recharge", "Shopping", "For home", "Bus"]
     },
     BOI: {
       Income: ["Salary"],
@@ -3805,7 +3934,7 @@
       return;
     }
     const combined = getActiveCategoryList(currentAccount, currentType);
-    datalist.innerHTML = combined.map(src => `<option value="${src}">`).join("");
+    datalist.innerHTML = "";
     renderCustomCategoryChips();
   }
 
@@ -3840,6 +3969,7 @@
       return;
     }
     container.classList.remove('hidden');
+    container.classList.add("hidden"); return;
     container.innerHTML = custom.map(c => {
       const safe = String(c).replace(/'/g, "\'");
       return `<span class="custom-cat-chip"><span class="cat-name" onclick="selectCustomCategoryChip('${safe}')">${c}</span><button type="button" class="cat-del" title="Remove" onclick="removeCustomCategory('${safe}')">×</button></span>`;
@@ -3931,11 +4061,25 @@
           <option value="SBI to BOI Self Loan">🏛️ SBI ➔ BOI (Self Loan)</option>
         `
       };
+    } else if (type === 'Opening') {
+      return {
+        modeLabel: "💳 Payment Mode",
+        sourceLabel: "🏦 Opening Source",
+        sourcePlaceholder: "Opening Balance",
+        sourceDefault: "",
+        listId: "sourceList",
+        modeOptions: isBOI ? `
+          <option value="UPI">📲 UPI (BOI)</option>
+        ` : `
+          <option value="UPI">📲 UPI</option>
+          <option value="Cash">💵 Cash</option>
+        `
+      };
     } else {
       return {
         modeLabel: "💳 Payment Mode",
         sourceLabel: type === 'Income' ? "💰 Income Source" : "🏷️ Expense Category",
-        sourcePlaceholder: type === 'Income' ? "Salary, T spot, B&B..." : "Petrol, Tea, Save...",
+        sourcePlaceholder: type === 'Income' ? "Source" : "Petrol, Tea, Save...",
         sourceDefault: "",
         listId: "sourceList",
         modeOptions: isBOI ? `
@@ -3978,7 +4122,7 @@
         <div>
           <label class="lbl-source">${cfg.sourceLabel}</label>
           <div class="source-input-wrap">
-            <input type="text" class="nav-field f-source" list="${cfg.listId}" placeholder="${cfg.sourcePlaceholder}" value="${cfg.sourceDefault}" autocomplete="off" required>
+            <input type="text" class="nav-field f-source" placeholder="${cfg.sourcePlaceholder}" value="${cfg.sourceDefault}" autocomplete="off" required>
             <button type="button" class="contact-pick-btn ${currentType === 'Loan' ? '' : 'hidden'}" onclick="pickLoanContact(this)" title="Pick from Contacts">📇</button>
           </div>
         </div>
@@ -4327,6 +4471,14 @@
       if (fType === 'Transfer' && item.type !== 'Transfer') return false;
       if (fType === 'Loan' && item.type !== 'Loan') return false;
       if (fType === 'Food' && (item.type !== 'Expense' || !isFoodExpense(item.source))) return false;
+      if (fType === 'Cash') {
+        const m = String(item.mode || "");
+        if (!(m === 'Cash' || m.includes('(Cash)'))) return false;
+      }
+      if (fType === 'UPI') {
+        const m = String(item.mode || "");
+        if (m === 'Cash' || m.includes('(Cash)')) return false;
+      }
 
       if (searchQuery) {
         const srcMatch = String(item.source || "").toLowerCase().includes(searchQuery);
@@ -4415,7 +4567,8 @@
       return;
     }
 
-    container.innerHTML = list.map(item => {
+    const displayList = getOrderedTransactions(list);
+    container.innerHTML = displayList.map(item => {
       let amtClass = 'inc-text';
       let prefix = '+';
       if (item.type === 'Expense') {
@@ -5534,6 +5687,179 @@
     });
   }
 
+  function computeLoanSummaryFromTransactions() {
+    const ledger = {};
+    allTransactions.forEach(item => {
+      if (item.type !== 'Loan') return;
+      const rawName = String(item.source || "").trim();
+      if (!rawName) return;
+      const key = rawName.toLowerCase();
+      if (!ledger[key]) ledger[key] = { name: rawName, net: 0 };
+      const amt = Number(item.amount) || 0;
+      const m = String(item.mode || "");
+      if (m.startsWith('Gave Loan')) ledger[key].net += amt;
+      else if (m.startsWith('Loan Returned')) ledger[key].net -= amt;
+      else if (m.startsWith('Took Loan')) ledger[key].net -= amt;
+      else if (m.startsWith('Repaid Loan')) ledger[key].net += amt;
+    });
+
+    let toReceive = 0;
+    let toPay = 0;
+    const receiveList = [];
+    const payList = [];
+
+    Object.values(ledger).forEach(p => {
+      if (p.net > 0.01) {
+        toReceive += p.net;
+        receiveList.push(`${p.name} (${formatINR(p.net)})`);
+      } else if (p.net < -0.01) {
+        const absVal = Math.abs(p.net);
+        toPay += absVal;
+        payList.push(`${p.name} (${formatINR(absVal)})`);
+      }
+    });
+
+    return { toReceive, toPay, receiveList, payList };
+  }
+
+  function detectReplyStyle(q) {
+    if (/[\u0D00-\u0D7F]/.test(q)) return "ml";
+    if (/\b(entha|enthanu|ethra|koodi|kurachu|bakki|kaiyil|kayyil|und|undo|chelav|chelavayi|chilav|chilavayi|masam|maasam|aazhcha|njan|enikku|enik|tharan|kodukkan|loan|balance)\b/i.test(q)) {
+      return "manglish";
+    }
+    return "en";
+  }
+
+  function answerSmartQALocally(question) {
+    const q = String(question || "").trim();
+    const low = q.toLowerCase();
+    const style = detectReplyStyle(q);
+    const acc = currentAccount;
+    const currentBal = Number(latestBalances.total) || 0;
+    const cashBal = Number(latestBalances.cash) || 0;
+    const upiBal = Number(latestBalances.upi) || 0;
+    const loans = computeLoanSummaryFromTransactions();
+
+    const asksAddReceive = /(തരാനുള്ള.*കൂട്ടി|കൂട്ടിയിട്ട്.*തരാനുള്ള|കൂട്ടി.*ബാലൻസ്|to receive.*add|add.*to receive|tharanulla.*kooti|kootiyitt.*tharan)/i.test(low);
+    const asksDeductPay = /(കൊടുക്കാനുണ്ട്.*എത്ര|എത്ര കൊടുക്കാനുണ്ട്|കൊടുക്കാൻ.*കഴിഞ്ഞാൽ|കൊടുക്കാനുള്ള.*കുറച്ച്|to pay|kodukkanund|kodukkanulla)/i.test(low);
+    const asksBalanceOnly = /(എത്ര.*ബാലൻസ്|ബാലൻസ്.*ഉണ്ട്|കയ്യിൽ.*എത്ര|balance|balans|kaiyil|kayyil)/i.test(low);
+
+    const balBreakdown = (acc === 'BOI')
+      ? `${formatINR(currentBal)} (BOI UPI: ${formatINR(upiBal)})`
+      : `${formatINR(currentBal)} (Cash: ${formatINR(cashBal)}, UPI: ${formatINR(upiBal)})`;
+
+    if (asksDeductPay) {
+      const afterPay = currentBal - loans.toPay;
+      const payDetail = loans.payList.length ? ` (${loans.payList.join(", ")})` : "";
+      if (style === "ml") {
+        return `${acc}-ൽ നിങ്ങൾക്ക് ആകെ കൊടുക്കാനുള്ള തുക ${formatINR(loans.toPay)}${payDetail} ആണ്.\n` +
+               `നിലവിലെ ബാലൻസ് ${balBreakdown} ആണ്.\n` +
+               `കൊടുക്കാനുള്ള തുക കുറച്ചാൽ ബാക്കി നിങ്ങളുടെ കയ്യിൽ ${formatINR(afterPay)} ഉണ്ടാകും.`;
+      }
+      if (style === "manglish") {
+        return `${acc}-il ningalkku aake kodukkanullathu ${formatINR(loans.toPay)}${payDetail} aanu.\n` +
+               `Nilavile balance ${balBreakdown} aanu.\n` +
+               `Kodukkanullathu kurachal bakki ${formatINR(afterPay)} undakum.`;
+      }
+      return `In ${acc}, your total amount to pay is ${formatINR(loans.toPay)}${payDetail}.\n` +
+             `Current balance is ${balBreakdown}.\n` +
+             `After subtracting what you need to pay, remaining balance is ${formatINR(afterPay)}.`;
+    }
+
+    if (asksAddReceive) {
+      const withReceive = currentBal + loans.toReceive;
+      const recDetail = loans.receiveList.length ? ` (${loans.receiveList.join(", ")})` : "";
+      if (style === "ml") {
+        return `${acc}-ലെ നിലവിലെ ബാലൻസ് ${balBreakdown} ആണ്.\n` +
+               `നിങ്ങൾക്ക് തിരികെ തരാനുള്ള തുക ${formatINR(loans.toReceive)}${recDetail} ആണ്.\n` +
+               `തരാനുള്ള തുക കൂടി കൂട്ടിയാൽ ആകെ ${formatINR(withReceive)} ലഭിക്കും.`;
+      }
+      if (style === "manglish") {
+        return `${acc}-le nilavile balance ${balBreakdown} aanu.\n` +
+               `Tharanullathu ${formatINR(loans.toReceive)}${recDetail} aanu.\n` +
+               `Tharanullathu koodi kootiyal aake ${formatINR(withReceive)} kittum.`;
+      }
+      return `In ${acc}, current balance is ${balBreakdown}.\n` +
+             `Total amount to receive is ${formatINR(loans.toReceive)}${recDetail}.\n` +
+             `Adding what you are to receive gives a total of ${formatINR(withReceive)}.`;
+    }
+
+    if (asksBalanceOnly) {
+      const afterPay = currentBal - loans.toPay;
+      const withReceive = currentBal + loans.toReceive;
+      if (style === "ml") {
+        return `${acc}-ൽ നിലവിൽ നിങ്ങളുടെ കയ്യിലുള്ള ബാലൻസ് ${balBreakdown} ആണ്.\n` +
+               `• കൊടുക്കാനുള്ള തുക: ${formatINR(loans.toPay)} (കുറച്ചാൽ ബാക്കി: ${formatINR(afterPay)})\n` +
+               `• തരാനുള്ള തുക: ${formatINR(loans.toReceive)} (കൂട്ടിയാൽ ആകെ: ${formatINR(withReceive)})\n\n` +
+               `നിങ്ങൾക്ക് കൊടുക്കാനുള്ള തുക കുറച്ചുള്ള ബാലൻസ് ആണോ വേണ്ടത്, അതോ തരാനുള്ള പൈസ കൂട്ടിയിട്ടുള്ള തുക ആണോ വേണ്ടത്?`;
+      }
+      if (style === "manglish") {
+        return `${acc}-il nilavilulla balance ${balBreakdown} aanu.\n` +
+               `• Kodukkanullathu: ${formatINR(loans.toPay)} (kurachal bakki: ${formatINR(afterPay)})\n` +
+               `• Tharanullathu: ${formatINR(loans.toReceive)} (kootiyal aake: ${formatINR(withReceive)})\n\n` +
+               `Kodukkanulla paisa kurachulla balance aano vendathu, atho tharanulla paisa kootiyittulla thuka aano vendathu?`;
+      }
+      return `Your current balance in ${acc} is ${balBreakdown}.\n` +
+             `• To Pay: ${formatINR(loans.toPay)} (After deducting: ${formatINR(afterPay)})\n` +
+             `• To Receive: ${formatINR(loans.toReceive)} (After adding: ${formatINR(withReceive)})\n\n` +
+             `Would you like the balance after subtracting what you owe (To Pay), or the total after adding what you are owed (To Receive)?`;
+    }
+
+    const now = new Date();
+    const currYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const todayISO = getDateOffsetISO(0);
+    const weekStartISO = getDateOffsetISO(-6);
+
+    let monthExp = 0, monthInc = 0, weekExp = 0;
+    const catExp = {};
+    const matchedItems = [];
+    const tokens = low.replace(/[^\w\u0D00-\u0D7F\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3);
+
+    allTransactions.forEach(t => {
+      const iso = normalizeDateToISO(t.date);
+      const amt = Number(t.amount) || 0;
+      const src = String(t.source || "").trim();
+      const notes = String(t.notes || "").trim();
+      const hay = `${src} ${notes} ${t.type} ${t.mode} ${t.date}`.toLowerCase();
+
+      if (t.type === 'Expense') {
+        if (iso.startsWith(currYM)) {
+          monthExp += amt;
+          catExp[src || 'Other'] = (catExp[src || 'Other'] || 0) + amt;
+        }
+        if (iso >= weekStartISO && iso <= todayISO) weekExp += amt;
+      } else if (t.type === 'Income') {
+        if (iso.startsWith(currYM)) monthInc += amt;
+      }
+
+      if (tokens.some(tok => hay.includes(tok))) matchedItems.push(t);
+    });
+
+    if (matchedItems.length > 0) {
+      const matchSum = matchedItems.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const sampleLines = matchedItems.slice(0, 6).map(x => {
+        const dp = getFormattedDateParts(x.date);
+        return `• ${dp.dmy}: ${x.source} (${x.type}) — ${formatINR(x.amount)}${x.notes ? ' [' + x.notes + ']' : ''}`;
+      }).join('\n');
+      if (style === "ml") {
+        return `${acc} ഹിസ്റ്ററിയിൽ ഇതിനോട് ചേരുന്ന ${matchedItems.length} ഇടപാടുകൾ കണ്ടെത്തി (ആകെ തുക: ${formatINR(matchSum)}):\n${sampleLines}`;
+      }
+      if (style === "manglish") {
+        return `${acc} history-il ithinodu cherunna ${matchedItems.length} entries kandu (Aake thuka: ${formatINR(matchSum)}):\n${sampleLines}`;
+      }
+      return `Found ${matchedItems.length} matching entries in ${acc} (Total: ${formatINR(matchSum)}):\n${sampleLines}`;
+    }
+
+    const topCats = Object.entries(catExp).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k}: ${formatINR(v)}`).join(', ');
+    if (style === "ml") {
+      return `${acc} സംഗ്രഹം:\n• ഈ മാസം വരവ്: ${formatINR(monthInc)} | ചെലവ്: ${formatINR(monthExp)}\n• കഴിഞ്ഞ 7 ദിവസത്തെ ചെലവ്: ${formatINR(weekExp)}\n• നിലവിലെ ബാലൻസ്: ${balBreakdown}\n• കൊടുക്കാനുള്ളത്: ${formatINR(loans.toPay)} | തരാനുള്ളത്: ${formatINR(loans.toReceive)}${topCats ? '\n• പ്രധാന ചെലവുകൾ: ' + topCats : ''}`;
+    }
+    if (style === "manglish") {
+      return `${acc} summary:\n• Ee masam varavu: ${formatINR(monthInc)} | Chilav: ${formatINR(monthExp)}\n• Kazhinja 7 divasathe chilav: ${formatINR(weekExp)}\n• Nilavile balance: ${balBreakdown}\n• Kodukkanullathu: ${formatINR(loans.toPay)} | Tharanullathu: ${formatINR(loans.toReceive)}${topCats ? '\n• Pradhana chilavukal: ' + topCats : ''}`;
+    }
+    return `${acc} Summary:\n• This Month Income: ${formatINR(monthInc)} | Expense: ${formatINR(monthExp)}\n• Last 7 Days Expense: ${formatINR(weekExp)}\n• Current Balance: ${balBreakdown}\n• To Pay: ${formatINR(loans.toPay)} | To Receive: ${formatINR(loans.toReceive)}${topCats ? '\n• Top Expenses: ' + topCats : ''}`;
+  }
+
   function askSmartQA() {
     const input = document.getElementById('aiQAInput');
     const ansBox = document.getElementById('aiQAAnswer');
@@ -5556,12 +5882,11 @@
       if (res && res.status === 'ok' && res.answer) {
         ansBox.innerText = res.answer;
       } else {
-        const errMsg = (res && res.error) ? ` (${res.error})` : "";
-        ansBox.innerText = `⚠️ Gemini AI is not responding right now${errMsg}. Please check that GEMINI_API_KEY is saved in Apps Script → Project Settings → Script Properties and that you deployed a New Version.`;
+        ansBox.innerText = answerSmartQALocally(question);
       }
     })
     .catch(() => {
-      ansBox.innerText = "⚠️ Connection error while contacting Gemini AI. Please check your internet connection or Apps Script deployment.";
+      ansBox.innerText = answerSmartQALocally(question);
     });
   }
 
@@ -5573,6 +5898,317 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
+
+  // =========================================================================
+  // HISTORY ARRANGEMENT (Current-Session Reset Only + Cross-Device Sheet Sync)
+  // =========================================================================
+  const sessionBaselineOrder = { SBI: null, BOI: null };
+
+  function getHistoryOrderKey(account) {
+    const acc = (account === 'BOI') ? 'BOI' : 'SBI';
+    return `custom_history_order_v1_${acc}`;
+  }
+
+  function getCustomHistoryOrder(account) {
+    try { return JSON.parse(localStorage.getItem(getHistoryOrderKey(account)) || "[]"); }
+    catch (e) { return []; }
+  }
+
+  function ensureSessionBaselineOrder(account, currentOrderArr) {
+    const acc = (account === 'BOI') ? 'BOI' : 'SBI';
+    if (sessionBaselineOrder[acc] === null) {
+      sessionBaselineOrder[acc] = Array.isArray(currentOrderArr) ? [...currentOrderArr] : [];
+    }
+  }
+
+  function saveCustomHistoryOrder(account, orderArr, syncToServer = true) {
+    const acc = (account === 'BOI') ? 'BOI' : 'SBI';
+    localStorage.setItem(getHistoryOrderKey(acc), JSON.stringify(orderArr));
+    if (syncToServer) {
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "save_history_order",
+          account: acc,
+          order: orderArr
+        })
+      }).catch(() => {});
+    }
+  }
+
+  function getOrderedTransactions(list) {
+    const order = getCustomHistoryOrder(currentAccount);
+    if (!order || !order.length) return list;
+    const posMap = {};
+    order.forEach((rn, idx) => { posMap[String(rn)] = idx; });
+    return [...list].sort((a, b) => {
+      const pa = posMap[String(a.rowNumber)];
+      const pb = posMap[String(b.rowNumber)];
+      if (pa !== undefined && pb !== undefined) return pa - pb;
+      if (pa !== undefined) return 1;
+      if (pb !== undefined) return -1;
+      return 0;
+    });
+  }
+
+  function openHistoryArrangeModal() {
+    closeProfileSettings();
+    ensureSessionBaselineOrder(currentAccount, getCustomHistoryOrder(currentAccount));
+    renderHistoryArrangeList();
+    document.getElementById('historyArrangeModal').classList.remove('hidden');
+  }
+
+  function closeHistoryArrangeModal() {
+    document.getElementById('historyArrangeModal').classList.add('hidden');
+  }
+
+  function resetHistoryArrangement() {
+    const acc = (currentAccount === 'BOI') ? 'BOI' : 'SBI';
+    const baseline = sessionBaselineOrder[acc];
+    const targetOrder = Array.isArray(baseline) ? [...baseline] : [];
+    saveCustomHistoryOrder(acc, targetOrder, true);
+    renderHistoryArrangeList();
+    applyFilter();
+    showToast("🔄 Session history order changes reset", "info");
+  }
+
+  function commitDomOrderToStorage() {
+    const listEl = document.getElementById('historyArrangeList');
+    if (!listEl) return;
+    ensureSessionBaselineOrder(currentAccount, getCustomHistoryOrder(currentAccount));
+    const ids = Array.from(listEl.querySelectorAll('.drag-item')).map(el => String(el.getAttribute('data-row')));
+    saveCustomHistoryOrder(currentAccount, ids, true);
+    applyFilter();
+  }
+
+  function renderHistoryArrangeList() {
+    const listEl = document.getElementById('historyArrangeList');
+    if (!listEl) return;
+    if (!allTransactions || allTransactions.length === 0) {
+      listEl.innerHTML = `<div style="color:#64748b; font-size:13px; text-align:center; padding:16px 0;">No transactions found.</div>`;
+      return;
+    }
+    const ordered = getOrderedTransactions(allTransactions);
+    listEl.innerHTML = ordered.map(item => {
+      const dParts = getFormattedDateParts(item.date);
+      const amtClass = item.type === 'Expense' ? 'exp-text' : (item.type === 'Income' ? 'inc-text' : (item.type === 'Loan' ? 'lon-text' : 'trn-text'));
+      const prefix = item.type === 'Expense' ? '-' : (item.type === 'Income' ? '+' : '');
+      return `
+        <div class="tx-item drag-item" draggable="true" data-row="${item.rowNumber}" style="background:rgba(148,163,184,0.08); border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;">
+          <div style="display:flex; align-items:center; gap:6px; flex:1;">
+            <span class="drag-handle" title="Drag to reorder">☰</span>
+            <div class="tx-left">
+              <span class="tx-source">${item.source} <span class="badge">${item.type}</span> <span class="badge">${item.mode}</span></span>
+              <span class="tx-meta">
+                <span>📅 <strong>${dParts.dmy}</strong> ${item.notes ? '• 📝 ' + item.notes : ''}</span>
+              </span>
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amt ${amtClass}">${prefix}${formatINR(item.amount)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    attachHistoryDragEvents(listEl);
+  }
+
+  function attachHistoryDragEvents(container) {
+    let draggedEl = null;
+
+    // Desktop Mouse Drag & Drop
+    container.querySelectorAll('.drag-item').forEach(item => {
+      item.addEventListener('dragstart', () => {
+        draggedEl = item;
+        item.classList.add('dragging');
+      });
+      item.addEventListener('dragend', () => {
+        item.classList.remove('dragging');
+        draggedEl = null;
+        commitDomOrderToStorage();
+      });
+    });
+
+    container.addEventListener('dragover', e => {
+      e.preventDefault();
+      if (!draggedEl) return;
+      const afterEl = getDragAfterElement(container, e.clientY);
+      if (afterEl == null) container.appendChild(draggedEl);
+      else container.insertBefore(draggedEl, afterEl);
+    });
+
+    // Mobile Touch Long-Press & Drag
+    let touchTimer = null;
+    let touchDragging = null;
+
+    container.querySelectorAll('.drag-item').forEach(item => {
+      item.addEventListener('touchstart', (e) => {
+        touchTimer = setTimeout(() => {
+          touchDragging = item;
+          item.classList.add('dragging');
+          triggerHaptic(30);
+        }, 260);
+      }, { passive: true });
+
+      item.addEventListener('touchmove', (e) => {
+        if (!touchDragging) {
+          if (touchTimer) clearTimeout(touchTimer);
+          return;
+        }
+        e.preventDefault();
+        const y = e.touches[0].clientY;
+        const afterEl = getDragAfterElement(container, y);
+        if (afterEl == null) container.appendChild(touchDragging);
+        else container.insertBefore(touchDragging, afterEl);
+      }, { passive: false });
+
+      item.addEventListener('touchend', () => {
+        if (touchTimer) clearTimeout(touchTimer);
+        if (touchDragging) {
+          touchDragging.classList.remove('dragging');
+          touchDragging = null;
+          commitDomOrderToStorage();
+        }
+      });
+    });
+  }
+
+  function getDragAfterElement(container, y) {
+    const draggableElements = [...container.querySelectorAll('.drag-item:not(.dragging)')];
+    return draggableElements.reduce((closest, child) => {
+      const box = child.getBoundingClientRect();
+      const offset = y - box.top - box.height / 2;
+      if (offset < 0 && offset > closest.offset) {
+        return { offset: offset, element: child };
+      } else {
+        return closest;
+      }
+    }, { offset: Number.NEGATIVE_INFINITY }).element;
+  }
+
+  function getHiddenDefaultsKey(account, type) {
+    const acc = (account === 'BOI') ? 'BOI' : 'SBI';
+    const tp = (type === 'Income') ? 'Income' : 'Expense';
+    return `hidden_default_cats_v1_${acc}_${tp}`;
+  }
+
+  function getHiddenDefaultCats(account, type) {
+    try { return JSON.parse(localStorage.getItem(getHiddenDefaultsKey(account, type)) || "[]"); }
+    catch (e) { return []; }
+  }
+
+  function hideDefaultCat(account, type, name) {
+    const list = getHiddenDefaultCats(account, type);
+    if (!list.some(x => x.toLowerCase() === name.toLowerCase())) {
+      list.push(name);
+      localStorage.setItem(getHiddenDefaultsKey(account, type), JSON.stringify(list));
+    }
+  }
+
+  function getPopupCategories(account, type) {
+    if (type !== 'Income' && type !== 'Expense') return [];
+    const acc = (account === 'BOI') ? 'BOI' : 'SBI';
+    const tp = (type === 'Income') ? 'Income' : 'Expense';
+    const hidden = getHiddenDefaultCats(acc, tp).map(x => x.toLowerCase());
+    const defaults = (DEFAULT_CATEGORIES[acc][tp] || []).filter(d => !hidden.includes(d.toLowerCase()));
+    const custom = getCustomCategories(acc, tp);
+    return Array.from(new Set([...defaults, ...custom]));
+  }
+
+  function deleteCategoryEverywhere(name) {
+    if (currentType !== 'Income' && currentType !== 'Expense') return;
+    const lower = String(name).toLowerCase();
+    const custom = getCustomCategories(currentAccount, currentType).filter(c => c.toLowerCase() !== lower);
+    saveCustomCategories(currentAccount, currentType, custom);
+    hideDefaultCat(currentAccount, currentType, name);
+    updateSourceDatalist();
+    document.querySelectorAll('.cat-popup-list').forEach(p => p.classList.add('hidden'));
+    showToast(`🗑️ Removed "${name}"`, "info");
+  }
+
+  let _longPressTimer = null;
+  function attachLongPressDelete(el, catName) {
+    el.addEventListener('touchstart', () => {
+      _longPressTimer = setTimeout(() => {
+        triggerHaptic(40);
+        if (confirm(`Remove "${catName}" from ${currentAccount} ${currentType}?`)) {
+          deleteCategoryEverywhere(catName);
+        }
+      }, 550);
+    }, { passive: true });
+    el.addEventListener('touchend', () => { if (_longPressTimer) clearTimeout(_longPressTimer); }, { passive: true });
+    el.addEventListener('touchmove', () => { if (_longPressTimer) clearTimeout(_longPressTimer); }, { passive: true });
+  }
+
+  function openCategoryPopupForInput(inputEl) {
+    if (currentType !== 'Income' && currentType !== 'Expense') return;
+    const wrap = inputEl.closest('.source-input-wrap');
+    if (!wrap) return;
+    let popup = wrap.querySelector('.cat-popup-list');
+    if (!popup) {
+      wrap.style.position = 'relative';
+      popup = document.createElement('div');
+      popup.className = 'cat-popup-list hidden';
+      wrap.appendChild(popup);
+    }
+    const items = getPopupCategories(currentAccount, currentType);
+    if (!items.length) {
+      popup.classList.add('hidden');
+      return;
+    }
+    const query = inputEl.value.trim().toLowerCase();
+    const filtered = query ? items.filter(i => i.toLowerCase().includes(query)) : items;
+    if (!filtered.length) {
+      popup.classList.add('hidden');
+      return;
+    }
+    popup.innerHTML = '';
+    filtered.forEach(cat => {
+      const row = document.createElement('div');
+      row.className = 'cat-popup-item';
+      const label = document.createElement('span');
+      label.textContent = cat;
+      label.style.flex = '1';
+      label.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        inputEl.value = cat;
+        popup.classList.add('hidden');
+      });
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'cat-popup-del';
+      del.title = 'Remove';
+      del.textContent = '×';
+      del.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        deleteCategoryEverywhere(cat);
+      });
+      row.appendChild(label);
+      row.appendChild(del);
+      attachLongPressDelete(row, cat);
+      popup.appendChild(row);
+    });
+    popup.classList.remove('hidden');
+  }
+
+  document.addEventListener('focusin', (e) => {
+    if (e.target && e.target.classList && e.target.classList.contains('f-source') && e.target.closest('#entriesContainer')) {
+      openCategoryPopupForInput(e.target);
+    }
+  });
+  document.addEventListener('input', (e) => {
+    if (e.target && e.target.classList && e.target.classList.contains('f-source') && e.target.closest('#entriesContainer')) {
+      openCategoryPopupForInput(e.target);
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.source-input-wrap')) {
+      document.querySelectorAll('.cat-popup-list').forEach(p => p.classList.add('hidden'));
+    }
+  });
+
 </script>
 </body>
 </html>
