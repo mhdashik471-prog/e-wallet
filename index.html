@@ -3405,6 +3405,12 @@
           if (typeEl) typeEl.value = 'ALL';
           if (searchEl) searchEl.value = catName;
           applyFilter();
+          const hCard = document.getElementById('historyCard');
+          if (hCard) {
+            hCard.classList.remove('section-view-anim');
+            void hCard.offsetWidth;
+            hCard.classList.add('section-view-anim');
+          }
           scrollToHistoryCenter();
         },
         plugins: {
@@ -4554,6 +4560,12 @@
     document.getElementById('filterFrom').value = '';
     document.getElementById('filterTo').value = '';
     applyFilter();
+    const hCard2 = document.getElementById('historyCard');
+    if (hCard2) {
+      hCard2.classList.remove('section-view-anim');
+      void hCard2.offsetWidth;
+      hCard2.classList.add('section-view-anim');
+    }
     scrollToHistoryCenter();
   }
 
@@ -5326,6 +5338,41 @@
     .p-table { page-break-inside: auto; }
     .p-table tr { page-break-inside: avoid; page-break-after: auto; }
     .p-table thead { display: table-header-group; }
+  }
+
+  /* Refined Cross-Device Animation & Subtle Color Polish (index-v29) */
+  @keyframes sectionFadeSlideIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.992); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes popupOpenAnim {
+    from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .section-view-anim:not(.hidden) {
+    animation: sectionFadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .cat-popup-list:not(.hidden) {
+    animation: popupOpenAnim 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .b-card:active,
+  .spend-pill:active,
+  .lt-box:active,
+  .mom-box:active {
+    transform: scale(0.982);
+  }
+  .lt-box.rec:hover {
+    border-color: #4ade80;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.18);
+  }
+  .lt-box.pay:hover {
+    border-color: #f87171;
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.18);
+  }
+  .chart-filter-select:hover,
+  select.nav-field:hover,
+  #filterType:hover {
+    border-color: #60a5fa;
   }
 </style>
 </head>
