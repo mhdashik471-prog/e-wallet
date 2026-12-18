@@ -5084,16 +5084,21 @@
           const dUpiOut = sumArr(d.upiOutList);
           grandUpiIn += dUpiIn;
           grandUpiOut += dUpiOut;
+          const boiCellHtml = `
+            <div class="p-breakdown">
+              <div><strong>Open:</strong> ${formatINR(d.upiOpen)}</div>
+              <div style="color:#15803d;"><strong>+ In:</strong> ${fmtExpression(d.upiInList)}</div>
+              <div style="color:#b91c1c;"><strong>- Out:</strong> ${fmtExpression(d.upiOutList)}</div>
+              <div style="border-top:1px dashed #94a3b8; margin-top:2px; padding-top:2px;"><strong>Close:</strong> ${formatINR(d.upiClose)}</div>
+            </div>
+          `;
           return `
             <tr>
               <td>
                 <span class="p-date-main">${d.dmy}</span>
                 ${d.week ? `<span class="p-date-week">${d.week}</span>` : ''}
               </td>
-              <td class="p-num">${formatINR(d.upiOpen)}</td>
-              <td><div class="p-breakdown">${fmtExpression(d.upiInList)}</div></td>
-              <td><div class="p-breakdown">${fmtExpression(d.upiOutList)}</div></td>
-              <td class="p-num">${formatINR(d.upiClose)}</td>
+              <td>${boiCellHtml}</td>
             </tr>
           `;
         }).join('');
@@ -5103,22 +5108,23 @@
           <table class="p-table">
             <thead>
               <tr>
-                <th>Date</th>
-                <th class="p-num">UPI Opening</th>
-                <th>UPI Inflow</th>
-                <th>UPI Outflow</th>
-                <th class="p-num">UPI Closing</th>
+                <th style="width:24%;">Date</th>
+                <th style="width:76%;">📲 BOI UPI Only</th>
               </tr>
             </thead>
             <tbody>
-              ${dayRowsHtml || '<tr><td colspan="5" style="text-align:center;">No transactions in selected date range.</td></tr>'}
+              ${dayRowsHtml || '<tr><td colspan="2" style="text-align:center;">No transactions in selected date range.</td></tr>'}
               ${dayRows.length > 0 ? `
                 <tr class="p-total-row">
                   <td>GRAND TOTAL (${dayRows.length} ${dayRows.length === 1 ? 'Day' : 'Days'})</td>
-                  <td class="p-num">${formatINR(periodUpiOpen)}</td>
-                  <td class="p-num" style="color:#15803d;">${formatINR(grandUpiIn)}</td>
-                  <td class="p-num" style="color:#b91c1c;">${formatINR(grandUpiOut)}</td>
-                  <td class="p-num">${formatINR(periodUpiClose)}</td>
+                  <td>
+                    <div class="p-breakdown">
+                      <div>Open: ${formatINR(periodUpiOpen)}</div>
+                      <div style="color:#15803d;">Total In: ${formatINR(grandUpiIn)}</div>
+                      <div style="color:#b91c1c;">Total Out: ${formatINR(grandUpiOut)}</div>
+                      <div>Close: ${formatINR(periodUpiClose)}</div>
+                    </div>
+                  </td>
                 </tr>
               ` : ''}
             </tbody>
