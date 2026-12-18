@@ -1389,6 +1389,66 @@
     user-select: none;
   }
 
+
+  @keyframes rowPopIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes modeSettle {
+    0% { transform: scale(0.985); }
+    60% { transform: scale(1.012); }
+    100% { transform: scale(1); }
+  }
+  .entry-row {
+    animation: rowPopIn 0.24s var(--ease-pro) forwards;
+    transition: transform 0.2s var(--ease-pro), opacity 0.2s var(--ease-pro), box-shadow 0.2s var(--ease-pro);
+  }
+  .entry-row.row-removing {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+    pointer-events: none;
+  }
+  .mode-anim-pulse {
+    animation: modeSettle 0.24s var(--ease-pro);
+  }
+  .lt-box {
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-pro), box-shadow 0.22s var(--ease-pro), border-color 0.2s var(--ease-pro);
+  }
+  .lt-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+  }
+  .mom-box {
+    transition: transform 0.2s var(--ease-pro), box-shadow 0.22s var(--ease-pro);
+  }
+  .mom-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(15, 23, 42, 0.1);
+  }
+  .chart-filter-select,
+  input[type="date"],
+  select.nav-field,
+  #filterType,
+  #editType,
+  #editMode {
+    transition: transform 0.18s var(--ease-pro), border-color 0.18s var(--ease-pro), box-shadow 0.2s var(--ease-pro);
+  }
+  .chart-filter-select:focus,
+  select.nav-field:focus,
+  #filterType:focus,
+  #editType:focus,
+  #editMode:focus {
+    transform: scale(1.015);
+  }
+  .legend-hover-lift {
+    display: inline-block;
+    transition: transform 0.18s var(--ease-pro);
+    cursor: pointer;
+  }
+  .legend-hover-lift:hover {
+    transform: scale(1.06) translateY(-1px);
+  }
 </style>
 </head>
 <body>
@@ -1979,7 +2039,7 @@
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxnshYN6k7Fj4Whboyvs6ccCYBg4QMHhXJOOJ3fyoZMQydS_WWLAHLldZShwtaCl2XOKA/exec";
   const DEFAULT_PHOTO = "https://lh3.googleusercontent.com/d/1vETjvPElM8NjjVb5kQDM3J6gohE2NDc2";
   const LOADER_DURATION = 150;
-  const AUTO_LOGOUT_MS = 10 * 60 * 1000; // 10 minutes silent auto logout
+  const AUTO_LOGOUT_MS = 5 * 60 * 1000; // 5 minutes silent auto logout
   const REMINDER_STORAGE_KEY = "ashik_loan_reminders_v1";
 
   let currentAccount = "SBI";
@@ -3129,7 +3189,9 @@
   }
 
   function animateValue(el, start, end, duration = 650) {
-    if (isBalanceHidden) {
+    if (!el) return;
+    const isBalEl = (el.id === 'cashBal' || el.id === 'upiBal' || el.id === 'totalBal');
+    if (isBalEl && isBalanceHidden) {
       el.innerText = "₹•••••";
       return;
     }
@@ -3295,6 +3357,23 @@
           borderWidth: 1
         }]
       },
+      plugins: [{
+        id: 'legendHoverZoom',
+        afterEvent(chart, args) {
+          const legend = chart.legend;
+          const ev = args.event;
+          const canvasEl = chart.canvas;
+          if (!legend || !ev || !canvasEl) return;
+          const hit = (legend.legendHitBoxes || []).some(hb =>
+            ev.x >= hb.left && ev.x <= hb.left + hb.width && ev.y >= hb.top && ev.y <= hb.top + hb.height
+          );
+          if (hit !== chart._legendHovering) {
+            chart._legendHovering = hit;
+            canvasEl.style.transition = 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)';
+            canvasEl.style.transform = hit ? 'scale(1.015)' : 'scale(1)';
+          }
+        }
+      }],
       options: {
         responsive: true,
         maintainAspectRatio: false,
@@ -3390,8 +3469,8 @@
       }
     });
 
-    document.getElementById('momLastTotal').innerText = formatINR(lastTotal);
-    document.getElementById('momCurrTotal').innerText = formatINR(currTotal);
+    animateValue(document.getElementById('momLastTotal'), 0, lastTotal, 550);
+    animateValue(document.getElementById('momCurrTotal'), 0, currTotal, 550);
 
     const pctEl = document.getElementById('momChangePct');
     const txtEl = document.getElementById('momChangeText');
@@ -3773,8 +3852,8 @@
       }
     });
 
-    document.getElementById('todaySpendVal').innerText = formatINR(todayTotal);
-    document.getElementById('yesterdaySpendVal').innerText = formatINR(yesterdayTotal);
+    animateValue(document.getElementById('todaySpendVal'), 0, todayTotal, 550);
+    animateValue(document.getElementById('yesterdaySpendVal'), 0, yesterdayTotal, 550);
   }
 
   function applyPayloadToUI(data) {
@@ -4225,8 +4304,12 @@
 
   function removeEntryRow(btn) {
     const row = btn.closest('.entry-row');
-    row.remove();
-    updateRowControls();
+    if (!row) return;
+    row.classList.add('row-removing');
+    setTimeout(() => {
+      if (row.parentNode) row.remove();
+      updateRowControls();
+    }, 180);
   }
 
   function updateRowControls() {
@@ -4268,6 +4351,9 @@
       const remRow = row.querySelector('.loan-reminder-row');
       const remInput = row.querySelector('.f-reminder');
 
+      e.target.classList.remove('mode-anim-pulse');
+      void e.target.offsetWidth;
+      e.target.classList.add('mode-anim-pulse');
       if (currentType === 'Transfer') {
         if (val === 'SBI to BOI') srcInput.value = 'SBI to BOI Transfer';
         else if (val === 'BOI to SBI') srcInput.value = 'BOI to SBI Transfer';
@@ -4634,9 +4720,9 @@
       }
     });
 
-    document.getElementById('periodInc').innerText = formatINR(pInc);
-    document.getElementById('periodExp').innerText = formatINR(pExp);
-    document.getElementById('periodFood').innerText = formatINR(pFood);
+    animateValue(document.getElementById('periodInc'), 0, pInc, 500);
+    animateValue(document.getElementById('periodExp'), 0, pExp, 500);
+    animateValue(document.getElementById('periodFood'), 0, pFood, 500);
 
     renderTransactions(filtered);
   }
