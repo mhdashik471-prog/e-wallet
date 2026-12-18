@@ -573,10 +573,38 @@
   .search-box input { padding-left: 36px; background: #f8fafc; padding-top: 10px; padding-bottom: 10px; }
   .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #64748b; }
 
-  .filter-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #f8fafc; padding: 11px; border-radius: 10px; margin: 12px 0; border: 1px solid var(--border); text-align: center; }
-  .filter-summary.boi-summary { grid-template-columns: repeat(2, 1fr); }
-  .fs-label { font-size: 11px; color: #64748b; font-weight: 600; }
-  .fs-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+  .filter-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; text-align: center; }
+  .filter-summary.boi-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fs-box {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 6px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .fs-box:hover {
+    transform: translateY(-2px);
+    border-color: #94a3b8;
+  }
+  .fs-box:active {
+    transform: scale(0.98);
+  }
+  .fs-box.active {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+  body.dark-theme .fs-box {
+    background: rgba(30, 41, 59, 0.85);
+    border-color: rgba(148, 163, 184, 0.28);
+  }
+  body.dark-theme .fs-box.active {
+    border-color: #60a5fa;
+    background: rgba(30, 58, 138, 0.45);
+  }
+  .fs-label { font-size: 10.5px; color: #64748b; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fs-val { font-size: 14px; font-weight: 800; margin-top: 2px; white-space: nowrap; }
   .btn-small { padding: 6px 11px; font-size: 12px; border-radius: 7px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; font-weight: 600; color: #334155; }
   .btn-small:hover { background: #f1f5f9; }
 
@@ -589,7 +617,10 @@
   .tx-meta { font-size: 12px; color: #64748b; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
   .week-tag { font-size: 10.5px; font-weight: 600; color: #64748b; }
   .tx-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-  .tx-amt { font-weight: 800; font-size: 15px; text-align: right; white-space: nowrap; margin-right: 4px; }
+  .tx-amt-col { display: flex; flex-direction: column; align-items: flex-end; margin-right: 4px; }
+  .tx-amt { font-weight: 800; font-size: 15px; text-align: right; white-space: nowrap; }
+  .tx-bal-tiny { font-size: 10px; font-weight: 600; color: #94a3b8; white-space: nowrap; margin-top: 1px; line-height: 1.2; }
+  body.dark-theme .tx-bal-tiny { color: #64748b; }
   .inc-text { color: var(--income); }
   .exp-text { color: var(--expense); }
   .trn-text { color: var(--transfer); }
@@ -905,8 +936,12 @@
 
   #printArea { display: none; }
 
+  @page {
+    size: A4 portrait;
+    margin: 10mm 10mm 10mm 10mm;
+  }
   @media print {
-    body { background: #fff !important; background-image: none !important; color: #000 !important; padding: 0; margin: 0; display: block; }
+    html, body { background: #fff !important; background-image: none !important; color: #000 !important; padding: 0 !important; margin: 0 !important; display: block; }
     #loginScreen, #appDashboard, #editModal, #billViewerModal, #forgotModal, #notifCenterModal, #profileSettingsModal, #contactPickerModal, #loadingOverlay, #toastContainer { display: none !important; }
     #printArea {
       display: block !important;
@@ -1697,9 +1732,6 @@
           <label>🏷️ Filter Type</label>
           <select id="filterType" onchange="applyFilter()">
             <option value="ALL">📋 All Transactions</option>
-            <option value="Income">💰 Income Only</option>
-            <option value="Expense">💸 Expense Only</option>
-            <option value="Food" id="filterFoodOpt">🍔 Food Expenses</option>
             <option value="Cash">💵 Cash Only</option>
             <option value="UPI">📲 UPI Only</option>
             <option value="Loan">🤝 All Loans</option>
@@ -1709,15 +1741,15 @@
       </div>
 
       <div class="filter-summary" id="filterSummaryGrid">
-        <div>
+        <div class="fs-box" id="fsBoxIncome" onclick="togglePeriodFilterBox('Income')" role="button" tabindex="0">
           <div class="fs-label">📈 Period Income</div>
           <div class="fs-val inc-text" id="periodInc">₹0</div>
         </div>
-        <div>
+        <div class="fs-box" id="fsBoxExpense" onclick="togglePeriodFilterBox('Expense')" role="button" tabindex="0">
           <div class="fs-label">📉 Period Expense</div>
           <div class="fs-val exp-text" id="periodExp">₹0</div>
         </div>
-        <div id="periodFoodBox">
+        <div class="fs-box" id="periodFoodBox" onclick="togglePeriodFilterBox('Food')" role="button" tabindex="0">
           <div class="fs-label">🍔 Food Expense</div>
           <div class="fs-val" style="color:#c2410c;" id="periodFood">₹0</div>
         </div>
@@ -2674,6 +2706,13 @@
         renderDailyExpenseTimelineChart();
         renderYearlyGrowthChart();
       } else if (section === 'History') {
+        if (!historyInitializedDefault30) {
+          historyInitializedDefault30 = true;
+          const fromEl = document.getElementById('filterFrom');
+          const toEl = document.getElementById('filterTo');
+          if (fromEl && !fromEl.value) fromEl.value = getDateOffsetISO(-29);
+          if (toEl && !toEl.value) toEl.value = getTodayISO();
+        }
         applyFilter();
       }
 
@@ -3817,6 +3856,7 @@
     currentSection = "Entry";
     currentType = "Income";
     hasSwitchedAccountOnce = false;
+    historyInitializedDefault30 = false;
     isBalanceHidden = true;
     document.getElementById("privacyBtn").innerText = "🙈";
     document.getElementById("cashBal").innerText = "₹•••••";
@@ -4377,13 +4417,24 @@
     }).join('');
   }
 
+  function scrollToHistoryCenter() {
+    setTimeout(() => {
+      const target = document.getElementById('historyCard') || document.getElementById('historySection');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 80);
+  }
+
   function filterByPerson(name) {
+    historyInitializedDefault30 = true;
     switchMainSection('History', false, false);
     document.getElementById('searchInput').value = name;
     document.getElementById('filterType').value = 'Loan';
     document.getElementById('filterFrom').value = '';
     document.getElementById('filterTo').value = '';
     applyFilter();
+    scrollToHistoryCenter();
   }
 
   function quickSettle(name, amount, isReceive) {
@@ -4422,6 +4473,9 @@
 
   function openExpenseHistoryByDay(daysOffset) {
     triggerHaptic(16);
+    historyInitializedDefault30 = true;
+    activePeriodBoxFilter = 'Expense';
+    updatePeriodBoxActiveUI();
     const targetISO = getDateOffsetISO(daysOffset);
     switchMainSection('History', false, false);
     const fromEl = document.getElementById('filterFrom');
@@ -4430,9 +4484,10 @@
     const searchEl = document.getElementById('searchInput');
     if (fromEl) fromEl.value = targetISO;
     if (toEl) toEl.value = targetISO;
-    if (typeEl) typeEl.value = 'Expense';
+    if (typeEl) typeEl.value = 'ALL';
     if (searchEl) searchEl.value = '';
     applyFilter();
+    scrollToHistoryCenter();
   }
 
   function setThisMonth() {
@@ -4446,11 +4501,44 @@
     applyFilter();
   }
 
+  let historyInitializedDefault30 = false;
+
+  function setLast30Days() {
+    const fromEl = document.getElementById('filterFrom');
+    const toEl = document.getElementById('filterTo');
+    if (fromEl) fromEl.value = getDateOffsetISO(-29);
+    if (toEl) toEl.value = getTodayISO();
+    applyFilter();
+  }
+
   function resetFilter() {
+    activePeriodBoxFilter = "";
+    updatePeriodBoxActiveUI();
     document.getElementById('filterFrom').value = "";
     document.getElementById('filterTo').value = "";
     document.getElementById('filterType').value = "ALL";
     document.getElementById('searchInput').value = "";
+    applyFilter();
+  }
+
+  let activePeriodBoxFilter = "";
+
+  function updatePeriodBoxActiveUI() {
+    const incBox = document.getElementById('fsBoxIncome');
+    const expBox = document.getElementById('fsBoxExpense');
+    const foodBox = document.getElementById('periodFoodBox');
+    if (incBox) incBox.classList.toggle('active', activePeriodBoxFilter === 'Income');
+    if (expBox) expBox.classList.toggle('active', activePeriodBoxFilter === 'Expense');
+    if (foodBox) foodBox.classList.toggle('active', activePeriodBoxFilter === 'Food');
+  }
+
+  function togglePeriodFilterBox(kind) {
+    if (activePeriodBoxFilter === kind) {
+      activePeriodBoxFilter = "";
+    } else {
+      activePeriodBoxFilter = kind;
+    }
+    updatePeriodBoxActiveUI();
     applyFilter();
   }
 
@@ -4466,11 +4554,12 @@
       if (fromDate && isoDate < fromDate) return false;
       if (toDate && isoDate > toDate) return false;
 
-      if (fType === 'Income' && item.type !== 'Income') return false;
-      if (fType === 'Expense' && item.type !== 'Expense') return false;
+      if (activePeriodBoxFilter === 'Income' && item.type !== 'Income') return false;
+      if (activePeriodBoxFilter === 'Expense' && item.type !== 'Expense') return false;
+      if (activePeriodBoxFilter === 'Food' && (item.type !== 'Expense' || !isFoodExpense(item.source))) return false;
+
       if (fType === 'Transfer' && item.type !== 'Transfer') return false;
       if (fType === 'Loan' && item.type !== 'Loan') return false;
-      if (fType === 'Food' && (item.type !== 'Expense' || !isFoodExpense(item.source))) return false;
       if (fType === 'Cash') {
         const m = String(item.mode || "");
         if (!(m === 'Cash' || m.includes('(Cash)'))) return false;
@@ -4560,6 +4649,80 @@
     document.getElementById('billViewerModal').classList.add('hidden');
   }
 
+  function computeTxBalancesMap() {
+    const isBOI = (currentAccount === 'BOI');
+    const chrono = [...allTransactions].sort((a, b) => {
+      const da = normalizeDateToISO(a.date);
+      const db = normalizeDateToISO(b.date);
+      if (da !== db) return da.localeCompare(db);
+      return (a.rowNumber || 0) - (b.rowNumber || 0);
+    });
+
+    let runCash = 0;
+    let runUpi = 0;
+    const map = {};
+
+    chrono.forEach(t => {
+      const amt = Number(t.amount) || 0;
+      const mode = String(t.mode || "");
+      const isCashMode = (mode === 'Cash' || mode.includes('(Cash)'));
+
+      const openTotal = isBOI ? runUpi : (runCash + runUpi);
+      const openCash = runCash;
+      const openUpi = runUpi;
+
+      let dCash = 0, dUpi = 0;
+      if (t.type === 'Income' || t.type === 'Opening') {
+        if (isBOI) dUpi = amt;
+        else if (mode === 'Cash') dCash = amt;
+        else dUpi = amt;
+      } else if (t.type === 'Expense') {
+        if (isBOI) dUpi = -amt;
+        else if (mode === 'Cash') dCash = -amt;
+        else dUpi = -amt;
+      } else if (t.type === 'Transfer') {
+        if (isBOI) {
+          if (mode === 'SBI to BOI') dUpi = amt;
+          else if (mode === 'BOI to SBI') dUpi = -amt;
+        } else {
+          if (mode === 'BOI to SBI') dUpi = amt;
+          else if (mode === 'SBI to BOI') dUpi = -amt;
+          else if (mode === 'UPI to Cash') { dUpi = -amt; dCash = amt; }
+          else if (mode === 'Cash to UPI') { dCash = -amt; dUpi = amt; }
+        }
+      } else if (t.type === 'Loan') {
+        if (mode === 'BOI to SBI Self Loan') {
+          if (isBOI) dUpi = -amt;
+          else dUpi = amt;
+        } else if (mode === 'SBI to BOI Self Loan') {
+          if (isBOI) dUpi = amt;
+          else dUpi = -amt;
+        } else {
+          const isIn = mode.startsWith('Took Loan') || mode.startsWith('Loan Returned');
+          const isOut = mode.startsWith('Gave Loan') || mode.startsWith('Repaid Loan');
+          if (isIn) {
+            if (isBOI || !isCashMode) dUpi = amt;
+            else dCash = amt;
+          } else if (isOut) {
+            if (isBOI || !isCashMode) dUpi = -amt;
+            else dCash = -amt;
+          }
+        }
+      }
+
+      runCash += dCash;
+      runUpi += dUpi;
+
+      const closeTotal = isBOI ? runUpi : (runCash + runUpi);
+      map[t.rowNumber] = {
+        open: isBOI ? openUpi : openTotal,
+        close: isBOI ? runUpi : closeTotal
+      };
+    });
+
+    return map;
+  }
+
   function renderTransactions(list) {
     const container = document.getElementById('txList');
     if (!list || list.length === 0) {
@@ -4567,8 +4730,10 @@
       return;
     }
 
+    const balMap = computeTxBalancesMap();
     const displayList = getOrderedTransactions(list);
     container.innerHTML = displayList.map(item => {
+      const bInfo = balMap[item.rowNumber] || { open: 0, close: 0 };
       let amtClass = 'inc-text';
       let prefix = '+';
       if (item.type === 'Expense') {
@@ -4604,10 +4769,14 @@
               <span>📅 <strong>${dParts.dmy}</strong> ${weekHtml} ${item.notes ? '• 📝 ' + item.notes : ''}</span>
               ${billBtn}
             </span>
+            <span class="tx-bal-tiny">Opening Balance: ${formatINR(bInfo.open)}</span>
           </div>
           <div class="tx-right">
-            <div class="tx-amt ${amtClass}">
-              ${prefix}${formatINR(item.amount)}
+            <div class="tx-amt-col">
+              <div class="tx-amt ${amtClass}">
+                ${prefix}${formatINR(item.amount)}
+              </div>
+              <span class="tx-bal-tiny">Closing Balance: ${formatINR(bInfo.close)}</span>
             </div>
             <button type="button" class="edit-btn" onclick="openEditModal(${item.rowNumber})">✏️ Edit</button>
             <button type="button" class="del-btn" onclick="handleDelete(this, ${item.rowNumber})">🗑️ Delete</button>
@@ -4654,7 +4823,7 @@
       const mode = String(item.mode || "");
       let upiIn = 0, upiOut = 0, cashIn = 0, cashOut = 0;
 
-      if (item.type === 'Income') {
+      if (item.type === 'Income' || item.type === 'Opening') {
         if (mode === 'Cash') cashIn = amt;
         else upiIn = amt;
       } else if (item.type === 'Expense') {
@@ -4984,7 +5153,79 @@
     `;
 
     document.getElementById('printArea').innerHTML = printHtml;
-    window.print();
+
+    const printTabHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ashik's Personal Finance Statement (${currentAccount})</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: #f1f5f9; margin: 0; padding: 16px; color: #000; }
+  .toolbar {
+    max-width: 900px; margin: 0 auto 14px; display: flex; justify-content: flex-end; gap: 10px;
+    background: #fff; padding: 10px 16px; border-radius: 10px; border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  .tb-btn {
+    border: none; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tb-print { background: #0f172a; color: #fff; }
+  .tb-print:hover { background: #1e293b; }
+  .tb-close { background: #e2e8f0; color: #0f172a; }
+  .tb-close:hover { background: #cbd5e1; }
+  .sheet {
+    max-width: 900px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  }
+  .p-header { text-align: center; margin-bottom: 14px; border-bottom: 2px solid #0f172a; padding-bottom: 8px; }
+  .p-header h2 { margin: 0 0 4px; font-size: 19px; }
+  .p-header p { margin: 0; font-size: 11px; color: #334155; }
+  .p-sec-title { margin: 14px 0 6px; font-size: 13px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.3px; }
+  .p-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 11px; }
+  .p-table th, .p-table td { border: 1px solid #334155; padding: 6px 8px; text-align: left; vertical-align: top; }
+  .p-table th { background: #f1f5f9 !important; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .p-table tr.p-total-row td { background: #e2e8f0 !important; font-weight: 800; border-top: 2px solid #0f172a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .p-num { text-align: right !important; font-weight: 700; white-space: nowrap; }
+  .p-breakdown { font-size: 10.5px; color: #1e293b; word-break: break-word; line-height: 1.35; }
+  .p-date-main { font-weight: 700; color: #0f172a; white-space: nowrap; }
+  .p-date-week { font-size: 9.5px; color: #475569; font-weight: 600; display: block; margin-top: 1px; }
+  @page {
+    size: A4 portrait;
+    margin: 10mm 10mm 10mm 10mm;
+  }
+  @media print {
+    html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+    .toolbar { display: none !important; }
+    .sheet { box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; }
+    .p-table { page-break-inside: auto; }
+    .p-table tr { page-break-inside: avoid; page-break-after: auto; }
+    .p-table thead { display: table-header-group; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="tb-btn tb-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    <button class="tb-btn tb-close" onclick="window.close()">✖️ Close Tab</button>
+  </div>
+  <div class="sheet">
+    ${printHtml}
+  </div>
+</body>
+</html>`;
+
+    const printWin = window.open('', '_blank');
+    if (printWin) {
+      printWin.document.open();
+      printWin.document.write(printTabHtml);
+      printWin.document.close();
+      printWin.focus();
+    } else {
+      window.print();
+    }
   }
 
   function toggleEditLoanReminder() {
