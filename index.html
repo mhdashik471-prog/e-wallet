@@ -4714,9 +4714,11 @@
       runUpi += dUpi;
 
       const closeTotal = isBOI ? runUpi : (runCash + runUpi);
+      const isCashTx = !isBOI && isCashMode;
       map[t.rowNumber] = {
-        open: isBOI ? openUpi : openTotal,
-        close: isBOI ? runUpi : closeTotal
+        open: isBOI ? openUpi : (isCashTx ? openCash : openUpi),
+        close: isBOI ? runUpi : (isCashTx ? runCash : runUpi),
+        channel: isBOI ? 'UPI' : (isCashTx ? 'Cash' : 'UPI')
       };
     });
 
@@ -4769,14 +4771,14 @@
               <span>📅 <strong>${dParts.dmy}</strong> ${weekHtml} ${item.notes ? '• 📝 ' + item.notes : ''}</span>
               ${billBtn}
             </span>
-            <span class="tx-bal-tiny">Opening Balance: ${formatINR(bInfo.open)}</span>
+            <span class="tx-bal-tiny">${bInfo.channel || 'UPI'} Opening Balance: ${formatINR(bInfo.open)}</span>
           </div>
           <div class="tx-right">
             <div class="tx-amt-col">
               <div class="tx-amt ${amtClass}">
                 ${prefix}${formatINR(item.amount)}
               </div>
-              <span class="tx-bal-tiny">Closing Balance: ${formatINR(bInfo.close)}</span>
+              <span class="tx-bal-tiny">${bInfo.channel || 'UPI'} Closing Balance: ${formatINR(bInfo.close)}</span>
             </div>
             <button type="button" class="edit-btn" onclick="openEditModal(${item.rowNumber})">✏️ Edit</button>
             <button type="button" class="del-btn" onclick="handleDelete(this, ${item.rowNumber})">🗑️ Delete</button>
